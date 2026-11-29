@@ -637,6 +637,16 @@ body:after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opac
  .cork{margin:16px 0!important}
 }
 @keyframes nudge{50%{transform:translateX(-4px)}}
+
+/* robust motion: translate-only CSS loops (no fill-box origins) */
+.sway{animation:swayx 7s ease-in-out infinite!important;transform-box:view-box!important;transform-origin:0 0!important}
+@keyframes swayx{50%{transform:translateX(2px)}}
+.kite{animation:kitex 4s ease-in-out infinite!important;transform-box:view-box!important}
+@keyframes kitex{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-6px)}}
+.tagg{transform-box:view-box!important}
+@media(max-width:760px){
+ body.sub #room{display:block!important;position:fixed!important;inset:0;visibility:hidden;pointer-events:none;z-index:0}
+}
 </style>
 </head>
 <body>
@@ -725,7 +735,7 @@ body:after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opac
   <g id="lights"></g>
   <!-- fan -->
   <rect x="797" y="0" width="6" height="46" fill="#7A6A58"/>
-  <g id="fan" style="cursor:pointer"><rect x="640" y="20" width="320" height="80" fill="transparent"/><g transform="translate(800 56) scale(1 .22)"><g class="spin" id="fanblades"><rect x="-150" y="-11" width="300" height="22" rx="11" fill="#F4EFE6" stroke="#B8AD9A" stroke-width="2"/><rect x="-11" y="-150" width="22" height="300" rx="11" fill="#F4EFE6" stroke="#B8AD9A" stroke-width="2"/></g></g>
+  <g id="fan" style="cursor:pointer"><rect x="640" y="20" width="320" height="80" fill="transparent"/><g transform="translate(800 56) scale(1 .22)"><g id="fanblades"><animateTransform id="fanrot" attributeName="transform" type="rotate" from="0" to="360" dur="1.05s" repeatCount="indefinite"/><rect x="-150" y="-11" width="300" height="22" rx="11" fill="#F4EFE6" stroke="#B8AD9A" stroke-width="2"/><rect x="-11" y="-150" width="22" height="300" rx="11" fill="#F4EFE6" stroke="#B8AD9A" stroke-width="2"/></g></g>
   <ellipse cx="800" cy="56" rx="20" ry="11" fill="#7A6A58"/></g>
 
   <!-- WINDOW -->
@@ -780,7 +790,7 @@ body:after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opac
    <path d="M170 370 Q220 320 260 350 T340 310" stroke="#FFFFFF" stroke-width="8" fill="none"/>
    <rect x="180" y="270" width="48" height="30" fill="#A9553A"/><rect x="244" y="264" width="64" height="36" fill="#A9553A" opacity=".8"/><rect x="196" y="388" width="56" height="24" fill="#8FB0C9"/>
    <g fill="#6E9A5A"><circle cx="320" cy="400" r="8"/><circle cx="335" cy="390" r="6"/><circle cx="180" cy="330" r="7"/></g>
-   <g class="bob"><path d="M284 300 c-11 0 -18 8 -18 17 c0 13 18 27 18 27 s18 -14 18 -27 c0 -9 -7 -17 -18 -17z" fill="#C0392B"/><circle cx="284" cy="317" r="5" fill="#FBF8F2"/></g>
+   <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.6s" repeatCount="indefinite"/><path d="M284 300 c-11 0 -18 8 -18 17 c0 13 18 27 18 27 s18 -14 18 -27 c0 -9 -7 -17 -18 -17z" fill="#C0392B"/><circle cx="284" cy="317" r="5" fill="#FBF8F2"/></g>
    <text x="255" y="452" text-anchor="middle" font-family="Caveat" font-size="23" fill="#57504A">campus map</text>
   </g>
   <g class="tagg" pointer-events="none"><rect class="tagbg" x="200" y="482" width="110" height="34" rx="17"/><text class="tag" x="255" y="505" text-anchor="middle">Design</text></g>
@@ -850,7 +860,7 @@ body:after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opac
   <ellipse cx="476" cy="772" rx="62" ry="10" fill="#1E1A16" opacity=".16" filter="url(#blur2)"/>
   <g class="char" data-c="0" tabindex="0" role="button" aria-label="Avneel, recording a vlog" id="ch0"></g>
   <g class="obj" data-go="reels" tabindex="0" role="link" aria-label="Phone: Findings">
-   <g class="bob"><rect x="352" y="492" width="40" height="70" rx="8" fill="#22201C" transform="rotate(-12 372 527)"/><rect x="356" y="498" width="32" height="58" rx="5" fill="url(#scr)" transform="rotate(-12 372 527)"/><g class="blink"><circle cx="368" cy="506" r="3" fill="#E04A3A"/></g></g>
+   <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.6s" repeatCount="indefinite"/><rect x="352" y="492" width="40" height="70" rx="8" fill="#22201C" transform="rotate(-12 372 527)"/><rect x="356" y="498" width="32" height="58" rx="5" fill="url(#scr)" transform="rotate(-12 372 527)"/><g class="blink"><circle cx="368" cy="506" r="3" fill="#E04A3A"/></g></g>
   </g>
   <g class="tagg" pointer-events="none"><rect class="tagbg" x="300" y="612" width="120" height="34" rx="17"/><text class="tag" x="360" y="635" text-anchor="middle">Findings</text></g>
 
@@ -1199,7 +1209,7 @@ const LOOK={
 function hairBack(w,cx,cy){const L=LOOK[w];
  if(w==="V")return `<path d="M${cx-30} ${cy-8} C${cx-46} ${cy+24} ${cx-30} ${cy+50} ${cx-46} ${cy+80} C${cx-40} ${cy+102} ${cx-20} ${cy+96} ${cx-10} ${cy+112} C${cx+4} ${cy+100} ${cx+24} ${cy+108} ${cx+36} ${cy+94} C${cx+50} ${cy+72} ${cx+32} ${cy+46} ${cx+42} ${cy+18} C${cx+44} ${cy-14} ${cx+34} ${cy-38} ${cx} ${cy-40} C${cx-30} ${cy-40} ${cx-36} ${cy-26} ${cx-30} ${cy-8}Z" fill="${L.hair}"/>
   <g stroke="${L.hl}" stroke-width="2" fill="none" opacity=".75"><path d="M${cx-32} ${cy+22} q-8 22 2 42 q8 18 -2 32"/><path d="M${cx+32} ${cy+22} q10 22 0 42 q-8 18 4 30"/><path d="M${cx-20} ${cy+60} q-6 16 2 30"/></g>`;
- if(w==="P")return `<g class="pony" style="transform-origin:${cx+20}px ${cy-24}px"><path d="M${cx+18} ${cy-28} C${cx+50} ${cy-28} ${cx+54} ${cy+10} ${cx+44} ${cy+40} C${cx+38} ${cy+58} ${cx+28} ${cy+66} ${cx+24} ${cy+80} C${cx+20} ${cy+50} ${cx+34} ${cy+20} ${cx+16} ${cy-10}Z" fill="${L.hair}"/><path d="M${cx+34} ${cy-8} q8 20 0 46" stroke="${L.hl}" stroke-width="1.8" fill="none"/></g>`;
+ if(w==="P")return `<g><animateTransform attributeName="transform" type="rotate" values="0 ${cx+20} ${cy-24};5 ${cx+20} ${cy-24};0 ${cx+20} ${cy-24}" dur="2.6s" repeatCount="indefinite"/><path d="M${cx+18} ${cy-28} C${cx+50} ${cy-28} ${cx+54} ${cy+10} ${cx+44} ${cy+40} C${cx+38} ${cy+58} ${cx+28} ${cy+66} ${cx+24} ${cy+80} C${cx+20} ${cy+50} ${cx+34} ${cy+20} ${cx+16} ${cy-10}Z" fill="${L.hair}"/><path d="M${cx+34} ${cy-8} q8 20 0 46" stroke="${L.hl}" stroke-width="1.8" fill="none"/></g>`;
  return "";}
 function head(w,cx,cy,talk){const L=LOOK[w];let front="",extra="";
  if(w==="V"){
@@ -1224,14 +1234,14 @@ function head(w,cx,cy,talk){const L=LOOK[w];let front="",extra="";
   ${eye(cx-10)}${eye(cx+10)}
   <ellipse cx="${cx-15}" cy="${cy+13}" rx="5" ry="2.6" fill="#E7A1A8" opacity=".22"/><ellipse cx="${cx+15}" cy="${cy+13}" rx="5" ry="2.6" fill="#E7A1A8" opacity=".22"/>
   <path d="M${cx-1} ${cy+8} q2 3.5 -1 5" stroke="${L.shade}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  ${talk?`<ellipse class="talk" cx="${cx}" cy="${cy+19}" rx="4" ry="1.8" fill="#A9616E"/>`:`<path d="M${cx-5} ${cy+18} q5 4 10 0" stroke="#A9616E" stroke-width="2" fill="none" stroke-linecap="round"/>`}
+  ${talk?`<ellipse cx="${cx}" cy="${cy+19}" rx="4" ry="1.8" fill="#A9616E"><animate attributeName="ry" values="1.8;4;1.8" dur=".56s" repeatCount="indefinite"/></ellipse>`:`<path d="M${cx-5} ${cy+18} q5 4 10 0" stroke="#A9616E" stroke-width="2" fill="none" stroke-linecap="round"/>`}
   ${front}`;}
 
 /* outfits */
 const HOOD="#3B4458",HOOD2="#2F3748",KIMO="#EAD3E3",KIMO2="#D9B9D1",BLOUSE="#A9ADB3",SKIRT="#D2455B",SKIRT2="#B3354A";
 const spacePrint=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="9" fill="#D9C6E8"/><ellipse rx="16" ry="4.5" fill="none" stroke="#E3C489" stroke-width="2" transform="rotate(-18)"/><path d="M-9 -2 a9 9 0 0 0 18 0" fill="#C2AEDA"/><g fill="#FBF7F3"><circle cx="-20" cy="-12" r="1.4"/><circle cx="18" cy="-14" r="1.1"/><circle cx="22" cy="8" r="1.4"/><circle cx="-16" cy="12" r="1"/><path d="M-4 -20 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z"/></g></g>`;
 const CH={
- 0:()=>`<g class="bob">
+ 0:()=>`<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.6s" repeatCount="indefinite"/>
    <path d="M436 760 l6 -96 h58 l8 96 h-22 l-8 -70 l-12 70z" fill="#6E6478"/><rect x="426" y="756" width="34" height="13" rx="6" fill="#FBF7F3"/><rect x="482" y="756" width="34" height="13" rx="6" fill="#FBF7F3"/>
    <path d="M426 670 q-8 -98 44 -102 q52 4 44 102z" fill="${HOOD}"/>
    <path d="M444 572 q26 22 52 0 q-6 18 -26 20 q-20 -2 -26 -20z" fill="${HOOD2}"/>
@@ -1253,7 +1263,7 @@ const CH={
    <path d="M1246 652 q-6 14 0 26" stroke="${KIMO2}" stroke-width="2" fill="none"/><path d="M1344 652 q6 14 0 26" stroke="${KIMO2}" stroke-width="2" fill="none"/>
    <g class="phonetap"><rect x="1282" y="668" width="26" height="30" rx="4" fill="#22201C"/><rect x="1285" y="671" width="20" height="23" rx="2" fill="url(#scr)"/></g>
    <circle cx="1280" cy="688" r="7.5" fill="${LOOK.V.skin}"/><circle cx="1310" cy="688" r="7.5" fill="${LOOK.V.skin}"/>
-   <g class="bob">${head("V",1295,566,false)}<path d="M1265 548 q30 -34 60 0" stroke="#3A3530" stroke-width="4" fill="none"/><rect x="1259" y="556" width="10" height="19" rx="5" fill="#3A3530"/><rect x="1321" y="556" width="10" height="19" rx="5" fill="#3A3530"/></g>`,
+   <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.6s" repeatCount="indefinite"/>${head("V",1295,566,false)}<path d="M1265 548 q30 -34 60 0" stroke="#3A3530" stroke-width="4" fill="none"/><rect x="1259" y="556" width="10" height="19" rx="5" fill="#3A3530"/><rect x="1321" y="556" width="10" height="19" rx="5" fill="#3A3530"/></g>`,
  2:()=>`<path d="M676 840 q-6 -34 30 -46 h108 q36 12 30 46 q-84 14 -168 0z" fill="${SKIRT}"/>
    <g stroke="${SKIRT2}" stroke-width="2" fill="none"><path d="M716 796 l-14 42"/><path d="M742 796 l-6 44"/><path d="M768 796 l4 44"/><path d="M794 796 l12 42"/></g>
    <path d="M674 838 q86 14 172 0" stroke="${SKIRT2}" stroke-width="3" fill="none"/>
@@ -1264,8 +1274,8 @@ const CH={
    <path d="M724 734 q-6 30 14 46" stroke="${BLOUSE}" stroke-width="12" stroke-linecap="round" fill="none"/>
    <ellipse cx="788" cy="776" rx="28" ry="11" fill="#FBF7F3" stroke="#C9BFC4" stroke-width="2"/><path d="M764 774 q24 8 48 0" stroke="#E3C489" stroke-width="4" fill="none"/>
    <path class="steam" d="M780 760 q-6 -10 0 -20" stroke="#fff" stroke-width="2.5" fill="none"/><path class="steam s2" d="M792 760 q6 -10 0 -20" stroke="#fff" stroke-width="2.5" fill="none"/>
-   <g class="eat"><ellipse cx="794" cy="728" rx="13" ry="10" fill="${BLOUSE}" stroke="#959AA0" stroke-width="1.5"/><path d="M792 776 q-10 -32 -26 -56" stroke="${BLOUSE}" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="766" cy="718" r="6.5" fill="${LOOK.P.skin}"/><line x1="766" y1="718" x2="782" y2="688" stroke="#9A7559" stroke-width="2.5"/><line x1="770" y1="720" x2="788" y2="692" stroke="#9A7559" stroke-width="2.5"/></g>
-   <g class="bob">${hairBack("P",760,676)}${head("P",760,676,true)}</g>`
+   <g><animateTransform attributeName="transform" type="rotate" values="0 792 776;0 792 776;-38 792 776;-38 792 776;0 792 776;0 792 776" keyTimes="0;.2;.45;.6;.85;1" dur="2.8s" repeatCount="indefinite"/><ellipse cx="794" cy="728" rx="13" ry="10" fill="${BLOUSE}" stroke="#959AA0" stroke-width="1.5"/><path d="M792 776 q-10 -32 -26 -56" stroke="${BLOUSE}" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="766" cy="718" r="6.5" fill="${LOOK.P.skin}"/><line x1="766" y1="718" x2="782" y2="688" stroke="#9A7559" stroke-width="2.5"/><line x1="770" y1="720" x2="788" y2="692" stroke="#9A7559" stroke-width="2.5"/></g>
+   <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.6s" repeatCount="indefinite"/>${hairBack("P",760,676)}${head("P",760,676,true)}</g>`
 };
 [0,1,2].forEach(i=>{const g=document.getElementById("ch"+i);if(g)g.innerHTML=CH[i]()});
 function bust(w){const s=LOOK[w].skin;let body="";
@@ -1561,7 +1571,7 @@ $("#gav").onclick=()=>{const m=$("#guide").classList.toggle("min");if(!m)gMin=fa
  let sec=0;setInterval(()=>{if(curPage==="tv"&&tvPlaying){sec++;$("#tvtime").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}},1000);
  // fan regulator: five speeds and off
  const SP=[0,2.2,1.5,1.05,.75,.5];let fs=3;window.FANV=.8;
- const setFan=v=>{fs=v;const b=$("#fanblades");b.style.animationDuration=(SP[v]||1)+"s";b.style.animationPlayState=v?"running":"paused";window.FANV=v/4;if(SND.amb&&SND.ctx)SND.amb.fanG.gain.linearRampToValueAtTime(v/4,SND.ctx.currentTime+.4)};
+ const setFan=v=>{fs=v;const a=$("#fanrot");a.setAttribute("to",v?"360":"0");a.setAttribute("dur",(SP[v]||1)+"s");window.FANV=v/4;if(SND.amb&&SND.ctx)SND.amb.fanG.gain.linearRampToValueAtTime(v/4,SND.ctx.currentTime+.4)};
  $("#fan").addEventListener("click",e=>{e.stopPropagation();setFan((fs+1)%6);toast(fs?`Fan regulator: ${fs}`:"Fan off")});setFan(3);
  // light switch
  window.TUBE=true;$("#switch").addEventListener("click",e=>{e.stopPropagation();TUBE=!TUBE;$("#sw1").setAttribute("y",TUBE?8:12);toast(TUBE?"Tube light on":"Tube light off");setTime(window.TOD)});
