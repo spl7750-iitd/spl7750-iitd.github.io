@@ -647,6 +647,100 @@ body:after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opac
 @media(max-width:760px){
  body.sub #room{display:block!important;position:fixed!important;inset:0;visibility:hidden;pointer-events:none;z-index:0}
 }
+
+/* ================= DIARY ================= */
+#pocket{position:fixed;right:18px;bottom:18px;z-index:72;width:66px;height:66px;border-radius:20px;border:1px solid rgba(36,32,28,.12);background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:var(--soft);display:none;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#pocket.on{display:flex}
+#pocket svg{width:44px;height:44px}
+#pocket span{position:absolute;right:-6px;top:-8px;background:#24201C;color:#fff;font:600 11px/1 var(--mono);padding:5px 7px;border-radius:999px}
+#pocket.bump{animation:bump .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:scale(1.18) rotate(-6deg)}}
+.flypage{position:fixed;z-index:130;width:70px;height:90px;border-radius:4px;background:repeating-linear-gradient(#FBF7EE 0 13px,#DCE5EF 13px 14px);box-shadow:0 10px 24px rgba(0,0,0,.25);pointer-events:none}
+#diary{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at center,rgba(40,32,26,.55),rgba(20,16,12,.82));backdrop-filter:blur(3px)}
+#diary.on{display:flex;animation:fadein .35s}
+@keyframes fadein{from{opacity:0}}
+.dclose{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);font-size:16px}
+.dhint{color:#FBF7EE;font-family:var(--hand);font-size:24px;text-align:center;min-height:30px;padding:0 50px}
+.dstage{position:relative;display:flex;align-items:center;justify-content:center}
+.dnav{display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--mono);font-size:12px}
+.dnav button{border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#24201C;height:38px;min-width:38px;padding:0 14px;font-size:14px}
+#dsave{background:#D2455B;color:#fff}
+#diary.closed .book,#diary.closed .dnav{display:none}
+#diary:not(.closed) .dcover{display:none}
+/* cover */
+.dcover{position:relative;width:min(330px,72vw);aspect-ratio:.7;border-radius:6px 16px 16px 6px;background:linear-gradient(135deg,#9B4450,#7A2F3B);box-shadow:inset 10px 0 0 rgba(0,0,0,.18),inset 0 0 40px rgba(0,0,0,.25),0 40px 70px -20px rgba(0,0,0,.7);cursor:pointer;transform-origin:left center;transition:transform .9s cubic-bezier(.6,.05,.2,1),opacity .9s;perspective:1200px}
+.dcover:after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.25;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 5px)}
+.dcover.opening{transform:perspective(1400px) rotateY(-150deg);opacity:0}
+.dc-in{position:absolute;inset:16% 14%;border:1.5px solid rgba(242,210,122,.7);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#F2D27A;padding:10px}
+.dc-in h2{color:#F2D27A;font-size:46px;font-style:italic;font-weight:400;margin:6px 0}
+.dc-in p{margin:2px 0;font-size:13px;color:#F6E4B6}
+.dc-small{font-family:var(--mono);font-size:10.5px!important;letter-spacing:.14em;margin-top:10px!important;opacity:.8}
+.dc-tag{font-family:var(--hand);font-size:22px;color:#FBEFD0}
+.dc-open{position:absolute;bottom:-38px;left:0;right:0;font-family:var(--hand);font-size:22px;color:#FBEFD0;animation:nudge 1.4s ease-in-out infinite}
+.dc-band{position:absolute;right:26px;top:0;bottom:0;width:12px;background:#F2D27A;opacity:.85;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+/* book */
+.book{position:relative;width:min(1000px,94vw);aspect-ratio:1.5;max-height:76vh;perspective:2600px}
+#diary.single .book{width:min(560px,92vw,calc(74vh * .68));aspect-ratio:.68}
+#diary.single .dpg{font-size:clamp(13.5px,2.2vw,16px)}
+#diary.single .dpg h3{font-size:clamp(22px,3.4vw,30px)}
+#diary.single .dpg .hand{font-size:clamp(21px,3.2vw,28px)}
+
+.spread{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;border-radius:8px;box-shadow:0 50px 90px -30px rgba(0,0,0,.75);background:#6E2A34;padding:8px}
+#diary.single .spread{grid-template-columns:1fr}
+.dpg{position:relative;overflow:hidden;background:#FBF7EE;background-image:repeating-linear-gradient(transparent 0 27px,#DCE5EF 27px 28px);background-position:0 70px;padding:7% 8% 6%;font-size:clamp(12.5px,1.25vw,15px);line-height:1.45;color:#2A2622}
+.spread .dpg:nth-child(1){border-radius:4px 0 0 4px;box-shadow:inset -18px 0 24px -16px rgba(0,0,0,.25)}
+.spread .dpg:nth-child(2){border-radius:0 4px 4px 0;box-shadow:inset 18px 0 24px -16px rgba(0,0,0,.25)}
+#diary.single .spread .dpg{border-radius:4px;box-shadow:inset 14px 0 20px -14px rgba(0,0,0,.2)}
+.dpg .no{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#A4472D}
+.dpg h3{font-size:clamp(20px,2.1vw,27px);margin:4px 0 10px;line-height:1.1}
+.dpg .hand{font-family:var(--hand);font-size:clamp(20px,2vw,25px);line-height:1.15;color:#24365A;margin:10px 0 4px}
+.dpg .sig{font-family:var(--hand);font-size:19px;color:#7A6E62}
+.dpg .pol{position:absolute;left:9%;bottom:8%;width:38%;margin:0;background:#fff;padding:8px 8px 4px;box-shadow:0 8px 16px -6px rgba(0,0,0,.35);transform:rotate(-4deg)}
+.dpg .pol svg{display:block;width:100%;aspect-ratio:1;background:linear-gradient(160deg,#EEF3F1,#DCE7E3)}
+.dpg .pol figcaption{font-family:var(--hand);font-size:clamp(16px,1.6vw,20px);text-align:center;color:#57504A;padding-top:2px}
+.dpg.scroll{overflow-y:auto}
+.dpg .tape{position:absolute;top:10px;left:50%;width:90px;height:22px;transform:translateX(-50%) rotate(-3deg);background:var(--tc,#E9C9C0);opacity:.85}
+.dpg .stk{position:absolute;right:7%;top:9%;width:clamp(54px,6vw,78px);height:clamp(54px,6vw,78px);transform:rotate(6deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.18))}
+.dpg .stamp{position:absolute;right:8%;bottom:7%;width:clamp(74px,8vw,96px);height:clamp(74px,8vw,96px);border-radius:50%;border:3px double #B2394E;color:#B2394E;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;transform:rotate(-14deg);opacity:.82;text-align:center;line-height:1.25;mix-blend-mode:multiply}
+.dpg .stamp b{font-size:clamp(14px,1.5vw,18px);font-family:var(--display);letter-spacing:0}
+.dpg .stamp.fresh{animation:stampin .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stampin{from{transform:rotate(-14deg) scale(2.2);opacity:0}}
+.code{position:relative;margin-top:12px;background:#fff;border:1px solid #E4DCCE;border-radius:3px;padding:10px 12px 9px;box-shadow:2px 6px 12px -8px rgba(0,0,0,.35);transform:rotate(-1deg);max-width:82%}
+.code:before{content:"code card";position:absolute;top:-9px;left:10px;background:#F6E58D;font-family:var(--mono);font-size:9.5px;padding:2px 6px;text-transform:uppercase;letter-spacing:.08em}
+.code q{display:block;font-family:var(--display);font-style:italic;font-size:1.02em}
+.code small{display:block;margin-top:5px;font-family:var(--mono);font-size:10px;color:#7A6E62}
+.dpg.blank>*:not(.goto):not(.no):not(h3){opacity:.12;filter:grayscale(1)}
+.goto{display:inline-block;margin-top:14px;border:1.5px dashed #A4472D;color:#A4472D;border-radius:999px;padding:6px 14px;font-size:13px;background:#fff;cursor:pointer}
+.dpg .intro p{margin:0 0 10px}
+.vids{display:grid;gap:8px;margin-top:8px}
+.vid{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid #E4DCCE;border-radius:8px;padding:6px}
+.vid svg{width:62px;height:40px;border-radius:4px}
+.vid b{font-size:13px;display:block}.vid small{font-family:var(--mono);font-size:10px;color:#7A6E62}
+.vid button{border:1px solid #24201C;border-radius:999px;background:#fff;font-size:11.5px;padding:4px 9px;white-space:nowrap}
+.vid.post button{background:#24201C;color:#fff}
+.pubbtn{margin-top:10px;border:0;border-radius:999px;background:#D2455B;color:#fff;padding:8px 16px;font-size:13px}
+.res{margin-top:8px;font-size:12.5px}
+.res .row{display:flex;justify-content:space-between;border-bottom:1px dashed #DCD3C4;padding:3px 0}
+.res .dm{margin-top:8px;background:#24201C;color:#fff;border-radius:12px 12px 12px 3px;padding:7px 10px;font-size:12px;animation:pin .4s}
+.res .note{margin-top:8px;font-family:var(--hand);font-size:clamp(18px,1.8vw,21px);color:#24365A;line-height:1.15}
+.sortg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.sortg div{background:#fff;border:1px solid #E4DCCE;border-radius:6px;padding:6px 8px;font-size:11.5px;min-height:60px}
+.sortg b{display:block;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#A4472D;margin-bottom:3px}
+.sortg i{display:block;font-family:var(--display);margin:2px 0;line-height:1.25}
+.leaf{position:absolute;top:8px;bottom:8px;width:calc(50% - 8px);left:50%;transform-style:preserve-3d;transform-origin:left center;z-index:5}
+.leaf.back-dir{left:8px;transform-origin:right center}
+#diary.single .leaf{left:8px;width:calc(100% - 16px)}
+.leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf .face.b{transform:rotateY(180deg)}
+.leaf .face .dpg{height:100%}
+@media(min-width:761px){body:not(.sub) #pocket{bottom:62px}}
+@media(max-width:760px){
+ #pocket{right:10px;bottom:104px;width:58px;height:58px}
+ body.sub #pocket{bottom:12px}
+ .dpg{font-size:13.5px;padding:9% 8% 7%}
+ .dnav{flex-wrap:wrap;justify-content:center}
+ .dhint{font-size:21px}
+}
 </style>
 </head>
 <body>
@@ -664,6 +758,20 @@ body:after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opac
 
 <div id="guide" aria-live="polite"><div id="gav" title="Show or hide the guide"></div><div class="gbub"><b id="gname"></b><p id="gtext"></p><div class="gbtns"><a id="gnext" href="#tv"></a><button id="ghide">Hide</button></div></div></div>
 <div id="scrim"></div>
+<button id="pocket" aria-label="Something for you"><svg viewBox="0 0 64 64" aria-hidden="true"><g id="pk-gift"><rect x="10" y="26" width="44" height="30" rx="4" fill="#D2455B"/><rect x="7" y="18" width="50" height="11" rx="3" fill="#E36A7C"/><rect x="29" y="18" width="7" height="38" fill="#F2D27A"/><path d="M32 18 c-10 -14 -22 -4 -10 0z M33 18 c10 -14 22 -4 10 0z" fill="#F2D27A"/></g><g id="pk-book" style="display:none"><rect x="12" y="8" width="40" height="50" rx="4" fill="#8E3B46"/><rect x="12" y="8" width="8" height="50" rx="3" fill="#6E2A34"/><rect x="26" y="20" width="20" height="10" rx="2" fill="#F2D27A"/><rect x="48" y="30" width="6" height="10" rx="2" fill="#F2D27A"/></g></svg><span id="pk-n">0/10</span></button>
+<div id="diary" aria-hidden="true">
+ <div class="dhint" id="dhint"></div>
+ <button class="dclose" id="dclose" aria-label="Close diary">✕</button>
+ <div class="dstage">
+  <div class="dcover" id="dcover" tabindex="0" role="button" aria-label="Open the diary">
+   <div class="dc-in"><span class="dc-tag">for you</span><h2>Diary</h2><p>from Avneel, Vanshija &amp; Preeti</p><p class="dc-small">SPL 7750 · IIT Delhi</p><span class="dc-open">tap to open</span></div>
+   <i class="dc-band"></i>
+  </div>
+  <div class="book" id="book"><div class="spread" id="spread"></div></div>
+ </div>
+ <div class="dnav"><button id="dprev" aria-label="Previous page">←</button><span id="dpage"></span><button id="dnext" aria-label="Next page">→</button><button id="dsave">Save your diary</button></div>
+</div>
+
 <nav id="chap" aria-label="Chapters"></nav>
 <button class="back" id="back">← Back to the room</button>
 <button class="snd" id="snd" aria-pressed="false">Sound: off</button>
@@ -1508,6 +1616,121 @@ $$("#crew .cardx").forEach(c=>c.onclick=()=>{const s=c.querySelector("svg");s.cl
  addEventListener("hashchange",()=>{if(!mob())return;const g=$("#guide");clearTimeout(g._m);g._m=setTimeout(()=>g.classList.add("min"),6500)});
  ["#withsound","#nosound"].forEach(s=>$(s).addEventListener("click",()=>{if(!mob())return;const g=$("#guide");clearTimeout(g._m);g._m=setTimeout(()=>g.classList.add("min"),8000)}));
 }
+
+/* ================= DIARY ================= */
+{
+const CHS=[
+ ["tv","Watch the study",2,"Seven creators, one café, a lot of coffee.","with IIT, this brand comes to your channel as well.","P3, M.Tech","Affiliation"],
+ ["question","Research question",1,"Our first question assumed its answer. Version four finally didn't.","I feel I have every right to use it.","P2, B.Tech","Affiliation"],
+ ["design","Design",0,"Nobody knew about the diary until the end. Neither did you.","I want to show the reality.","P1, PhD","Selection"],
+ ["analysis","Analysis",1,"Printed, highlighted, argued over, then typed up.","the middle bunch who need guidance","P5, B.Tech","Audiences"],
+ ["reels","Findings",0,"The name opens doors to audiences far from campus.","once I got into an IIT, I would be able to enjoy student life.","P1, PhD","Aspiration"],
+ ["board","Contradictions",2,"People rarely say one thing all the way through. Neither do we.","not for them, but for me.","P3, M.Tech","Audiences"],
+ ["window","Discussion",0,"Every video sits between the institute, the audience and the platform.","You say anything bad about the institute, people will come.","P3, M.Tech","Selection"],
+ ["mirror","Reflexivity",1,"Being insiders helped us, and it also hid things from us.","it was actually me sleeping at 4 a.m.","P3, M.Tech","Selection"],
+ ["log","Process",2,"November: one question rewritten four times, seven interviews, one café.","I deleted two or three reels","P2, B.Tech","Selection"],
+ ["credits","Credits",1,"Thank you for your time. This is yours to keep.","she watches the video and she's like, “Yeah, he's okay.”","P3, M.Tech","Audiences"]];
+const NAMES=["Avneel","Vanshija","Preeti"],TAPE=["#E9C9C0","#C9DCE9","#D8E6C8","#F1DFA0"];
+const ST={
+ tv:`<rect x="6" y="12" width="52" height="36" rx="5" fill="#3F4850"/><rect x="11" y="17" width="42" height="26" rx="2" fill="#8DB9DE"/><rect x="11" y="33" width="42" height="10" fill="#6E9A5A"/><rect x="28" y="48" width="8" height="6" fill="#3F4850"/><circle cx="48" cy="22" r="2" fill="#E04A3A"/>`,
+ question:`<rect x="10" y="12" width="44" height="30" rx="3" fill="#2A2622"/><rect x="14" y="16" width="36" height="22" fill="#F8D79A"/><path d="M6 46 h52 l-4 6 h-44z" fill="#B9B4AC"/><path d="M18 24 h18 M18 30 h26" stroke="#A4472D" stroke-width="2"/>`,
+ design:`<path d="M32 6 c-11 0 -18 8 -18 17 c0 13 18 31 18 31 s18 -18 18 -31 c0 -9 -7 -17 -18 -17z" fill="#C0392B"/><circle cx="32" cy="23" r="6" fill="#FBF7EE"/>`,
+ analysis:`<rect x="14" y="8" width="36" height="48" rx="2" fill="#fff" stroke="#DCD3C4"/><rect x="18" y="16" width="28" height="5" fill="#F6E58D"/><rect x="18" y="26" width="22" height="5" fill="#F7C6CF"/><rect x="18" y="36" width="26" height="5" fill="#CFE4F2"/><rect x="40" y="38" width="8" height="22" rx="2" fill="#E77F9A" transform="rotate(30 44 49)"/>`,
+ reels:`<rect x="18" y="4" width="28" height="54" rx="6" fill="#22201C"/><rect x="21" y="9" width="22" height="44" rx="3" fill="#D98A5E"/><path d="M32 40 c-7 -5 -8 -11 -4 -13 c2 -1 4 0 4 2 c0 -2 2 -3 4 -2 c4 2 3 8 -4 13z" fill="#fff"/>`,
+ board:`<rect x="10" y="10" width="40" height="40" fill="#F6E58D" transform="rotate(-6 30 30)"/><circle cx="30" cy="12" r="4" fill="#C0392B"/><path d="M18 28 h22 M18 36 h16" stroke="#8C847A" stroke-width="2"/>`,
+ window:`<rect x="6" y="6" width="52" height="52" rx="2" fill="#F2B27A"/><path d="M27 56 L29 18 L33 18 L35 56Z" fill="#B0694A"/><rect x="38" y="40" width="20" height="16" fill="#A9553A"/><circle cx="16" cy="46" r="10" fill="#4F7A4A"/><path d="M32 6 v52 M6 32 h52" stroke="#7A5236" stroke-width="3"/>`,
+ mirror:`<ellipse cx="32" cy="32" rx="18" ry="26" fill="#8A5A3B"/><ellipse cx="32" cy="32" rx="14" ry="22" fill="#DCE5E8"/><path d="M25 20 q3 -6 8 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ log:`<rect x="10" y="10" width="44" height="44" rx="3" fill="#fff" stroke="#DCD3C4"/><rect x="10" y="10" width="44" height="12" rx="3" fill="#A9553A"/><circle cx="24" cy="36" r="7" fill="none" stroke="#C0392B" stroke-width="2"/>`,
+ credits:`<rect x="16" y="22" width="26" height="30" rx="5" fill="#fff" stroke="#DCD3C4"/><path d="M42 28 q10 0 10 9 q0 9 -10 9" stroke="#DCD3C4" stroke-width="4" fill="none"/><path d="M22 18 q-4 -6 0 -12 M30 18 q4 -6 0 -12" stroke="#B9B4AC" stroke-width="2" fill="none"/>`};
+window.confettiAt=window.confettiAt||((x0,y0)=>{const cols=["#D2455B","#F2D27A","#8DB9DE","#6E9A5A","#F7C6CF"];for(let i=0;i<40;i++){const c=document.createElement("i");c.className="confetti";c.style.background=cols[i%5];c.style.left=x0+"px";c.style.top=y0+"px";c.style.zIndex=125;document.body.appendChild(c);const a=Math.random()*Math.PI*2,v=120+Math.random()*200;c.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v-150}px) rotate(${Math.random()*720}deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*v*1.2}px,${Math.sin(a)*v+200}px) rotate(900deg)`,opacity:0}],{duration:1700,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish=()=>c.remove()}});
+let S={seen:[],post:null,revealed:false};try{Object.assign(S,JSON.parse(localStorage.getItem("spl7750diary")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("spl7750diary",JSON.stringify(S))}catch(e){}};
+const today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"}).toUpperCase();
+const seen=id=>S.seen.includes(id);
+const VIDS=[["fest","Fest food night","OAT · 1:02",12400,"so jealous of IIT food 😭"],["place","Placement week vlog","Hostel · 2:40",38000,"which company did you get??"],["protest","Hostel protest, from the window","Night · 0:48",210000,"finally someone shows the real IIT"]];
+const thumb=k=>k==="fest"?`<svg viewBox="0 0 62 40"><rect width="62" height="40" fill="#2C2440"/><circle cx="31" cy="26" r="9" fill="#F2C46B"/><g fill="#F6D27A"><circle cx="10" cy="8" r="2"/><circle cx="24" cy="6" r="2"/><circle cx="40" cy="8" r="2"/><circle cx="54" cy="6" r="2"/></g></svg>`:k==="place"?`<svg viewBox="0 0 62 40"><rect width="62" height="40" fill="#EDE7DB"/><rect x="12" y="10" width="38" height="22" rx="3" fill="#fff"/><rect x="16" y="14" width="20" height="3" fill="#57504A"/><rect x="16" y="20" width="28" height="2" fill="#CFC5B2"/></svg>`:`<svg viewBox="0 0 62 40"><rect width="62" height="40" fill="#1C2A55"/><rect x="0" y="22" width="62" height="18" fill="#A9553A"/><g fill="#FFD98A"><rect x="6" y="26" width="4" height="5"/><rect x="18" y="26" width="4" height="5"/><rect x="40" y="26" width="4" height="5"/></g><g fill="#fff"><circle cx="20" cy="18" r="2"/><circle cx="28" cy="17" r="2"/><circle cx="36" cy="18" r="2"/></g></svg>`;
+let pick={fest:true,place:true,protest:false};if(S.post)pick=S.post;
+function chPage(i){const [id,name,w,line,q,who,th]=CHS[i],s=seen(id);
+ return `<div class="dpg ${s?"":"blank"}" style="--tc:${TAPE[i%4]}"><span class="tape"></span><span class="no">Page ${i+1} · ${name}</span><h3>${s?name:"Not yet"}</h3>
+  <figure class="pol"><svg viewBox="0 0 64 64">${ST[id]}</svg><figcaption>${name.toLowerCase()}</figcaption></figure>
+  <p class="hand">${line}</p><span class="sig">— ${NAMES[w]}</span>
+  <div class="code"><q>${q}</q><small>${who} · ${th}</small></div>
+  ${s?`<div class="stamp" data-id="${id}"><span>SPL 7750</span><b>${String(i+1).padStart(2,"0")}</b><span>${today}</span></div>`:`<button class="goto" data-go="${id}">This page fills in when you visit ${name} →</button>`}</div>`}
+function dilemma(){const s=seen("reels");
+ return `<div class="dpg scroll ${s?"":"blank"}" style="--tc:#F1DFA0"><span class="tape"></span><span class="no">Your turn</span><h3>What would you post?</h3>
+  <p style="margin:0">You have three clips from this week. Choose what goes up and what stays in your drafts.</p>
+  <div class="vids">${VIDS.map(v=>`<div class="vid ${pick[v[0]]?"post":""}" data-k="${v[0]}">${thumb(v[0])}<div><b>${v[1]}</b><small>${v[2]}</small></div><button>${pick[v[0]]?"Post":"Hold back"}</button></div>`).join("")}</div>
+  <button class="pubbtn" id="pub">Publish</button><div class="res" id="res"></div>
+  ${s?"":`<button class="goto" data-go="reels">Unlocks after Findings →</button>`}</div>`}
+function result(){const r=$("#res");if(!r)return;const posted=VIDS.filter(v=>pick[v[0]]);
+ r.innerHTML=posted.map(v=>`<div class="row"><span>${v[1]}</span><b class="cnt" data-n="${v[3]}">0</b></div>`).join("")+`<div class="mono" style="font-size:10px;margin-top:2px">views are illustrative</div>`+
+ (pick.protest?`<div class="dm">A senior: “bhai take it down before the DC sees it”</div>`:"")+
+ `<div class="note">${pick.protest?"The video the platform rewards most is the one that costs the most.":"You held back the clip that would have done best. So did the creators we spoke to."} Three of them kept protest videos off their channels: for the institute's image, for fear of the disciplinary committee, and for fear of being judged.</div>`;
+ $$("#res .cnt").forEach(c=>{const n=+c.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1200);c.textContent=Math.round(n*k*(2-k)).toLocaleString("en-IN");if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function sortPage(){const cards=CHS.filter(c=>seen(c[0]));const T=["Affiliation","Audiences","Aspiration","Selection"];
+ return `<div class="dpg" style="--tc:#C9DCE9"><span class="tape"></span><span class="no">Your code cards</span><h3>Sorted into our four themes</h3>
+ <p style="margin:0">${cards.length?`You collected ${cards.length} of 10 cards. This is where they sit in our analysis.`:"Your cards will collect here as you go."}</p>
+ <div class="sortg">${T.map(t=>`<div><b>${t}</b>${cards.filter(c=>c[6]===t).map(c=>`<i>“${c[4]}”</i>`).join("")||'<span class="mono" style="font-size:10px">nothing yet</span>'}</div>`).join("")}</div></div>`}
+function intro(){return `<div class="dpg intro" style="--tc:#D8E6C8"><span class="tape"></span><span class="no">Inside the cover</span><h3>A thank-you, unannounced</h3>
+ <p class="hand">We never told our participants about the diaries. We wanted nobody to say yes because of a gift.</p>
+ <p>So we didn't tell you either. Every part of the study you visited added a page: a sticker, a stamp, a line from one of us, and a code card in a participant's own words.</p>
+ <span class="sig">— Avneel, Vanshija &amp; Preeti</span></div>`}
+function endPage(){const n=S.seen.length;return `<div class="dpg" style="--tc:#E9C9C0"><span class="tape"></span><span class="no">Last page</span><h3>${n>=10?"Every page stamped":n+" of 10 pages stamped"}</h3>
+ <p class="hand">Thank you for your time. We hosted our participants over coffee at CCD; we hope this felt a little like that.</p>
+ <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px">${CHS.map((c,i)=>`<div title="${c[1]}" style="aspect-ratio:1;border-radius:50%;border:2px ${seen(c[0])?"double #B2394E":"dashed #CFC5B2"};display:flex;align-items:center;justify-content:center;font:600 12px var(--mono);color:${seen(c[0])?"#B2394E":"#CFC5B2"};transform:rotate(${(i*37)%20-10}deg)">${String(i+1).padStart(2,"0")}</div>`).join("")}</div>
+ <p style="margin-top:12px;font-size:12.5px">Avneel · PhD, HSS &nbsp;·&nbsp; Vanshija · MPP, SPP &nbsp;·&nbsp; Preeti · PhD, TRIPC</p></div>`}
+const pages=()=>{const p=[intro()];CHS.forEach((c,i)=>{p.push(chPage(i));if(c[0]==="reels")p.push(dilemma())});p.push(sortPage(),endPage());return p};
+const D=$("#diary"),SP=$("#spread");let at=0,busy=false;
+const single=()=>innerWidth<761||innerWidth<innerHeight;
+const step=()=>single()?1:2;
+const render=()=>{D.classList.toggle("single",single());const P=pages(),n=step();at=Math.max(0,Math.min(at,P.length-1));if(n===2)at-=at%2;
+ SP.innerHTML=P.slice(at,at+n).join("")+(n===2&&at+1>=P.length?'<div class="dpg"></div>':"");$("#dpage").textContent=n===2?`${at+1}–${Math.min(at+2,P.length)} of ${P.length}`:`${at+1} of ${P.length}`;wire()};
+function wire(){$$("#diary .goto").forEach(b=>b.onclick=()=>{closeD();location.hash=b.dataset.go});
+ $$("#diary .vid").forEach(v=>v.onclick=()=>{if(!seen("reels"))return;pick[v.dataset.k]=!pick[v.dataset.k];S.post=pick;save();v.classList.toggle("post",pick[v.dataset.k]);v.querySelector("button").textContent=pick[v.dataset.k]?"Post":"Hold back"});
+ const pb=$("#pub");if(pb)pb.onclick=()=>{if(!seen("reels"))return;S.post=pick;save();result()}}
+function flip(dir){if(busy)return;const P=pages(),n=step(),to=at+dir*n;if(to<0||to>=P.length)return;busy=true;
+ const leaf=document.createElement("div");leaf.className="leaf"+(dir<0&&n===2?" back-dir":"");
+ let front,back;if(n===2){front=dir>0?P[at+1]||"":P[at];back=dir>0?P[to]:P[to+1]||""}else{front=P[at];back=P[to]}
+ leaf.innerHTML=`<div class="face a">${front}</div><div class="face b">${back}</div>`;$("#book").appendChild(leaf);
+ const old=at;at=to;
+ if(n===2){const keep=dir>0?P[old]:P[old+1]||"",under=dir>0?P[to+1]||"":P[to];SP.innerHTML=dir>0?keep+under:under+keep}else{SP.innerHTML=P[to]}
+ const anim=leaf.animate([{transform:"rotateY(0deg)"},{transform:`rotateY(${dir>0?-180:180}deg)`}],{duration:750,easing:"cubic-bezier(.45,.05,.25,1)"});
+ if(n===1)leaf.animate([{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:750});
+ SND.flip&&SND.noise&&SND.noise(.22,1800,.08,"bandpass",.8);
+ anim.onfinish=()=>{leaf.remove();render();busy=false}}
+$("#dnext").onclick=()=>flip(1);$("#dprev").onclick=()=>flip(-1);
+addEventListener("keydown",e=>{if(!D.classList.contains("on"))return;if(e.key==="ArrowRight")flip(1);if(e.key==="ArrowLeft")flip(-1);if(e.key==="Escape")closeD()});
+let tx=null;$("#book").addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});$("#book").addEventListener("touchend",e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)flip(d<0?1:-1);tx=null});
+addEventListener("resize",()=>{if(D.classList.contains("on"))render()});
+function openD(msg){D.classList.add("on","closed");D.setAttribute("aria-hidden","false");$("#dcover").classList.remove("opening");$("#dhint").textContent=msg||(S.seen.length<10?`${S.seen.length} of 10 pages so far`:"Every page is stamped");at=0}
+function closeD(){D.classList.remove("on");D.setAttribute("aria-hidden","true")}
+$("#dclose").onclick=closeD;D.addEventListener("click",e=>{if(e.target===D)closeD()});
+const openBook=()=>{const c=$("#dcover");c.classList.add("opening");setTimeout(()=>{D.classList.remove("closed");render()},520)};
+$("#dcover").onclick=openBook;$("#dcover").onkeydown=e=>{if(e.key==="Enter")openBook()};
+// the pocket: a wrapped gift until the end, then the diary
+const pk=$("#pocket");
+const updPocket=()=>{pk.classList.toggle("on",S.seen.length>0||S.revealed);$("#pk-n").textContent=S.seen.length+"/10";$("#pk-gift").style.display=S.revealed?"none":"";$("#pk-book").style.display=S.revealed?"":"none";pk.setAttribute("aria-label",S.revealed?"Open your diary":"Something for you")};
+pk.onclick=()=>{if(S.revealed)openD();else{const t=$("#toast");if(curPage!=="room"){openD("It's not finished yet. Have a peek.")}else openD("It's not finished yet. Have a peek.")}};
+const flyIn=()=>{const r=pk.getBoundingClientRect();const f=document.createElement("div");f.className="flypage";document.body.appendChild(f);
+ const sx=innerWidth/2-35,sy=innerHeight/2-45;f.animate([{transform:`translate(${sx}px,${sy}px) rotate(-8deg) scale(1.2)`,opacity:0},{transform:`translate(${sx}px,${sy-30}px) rotate(4deg) scale(1.2)`,opacity:1,offset:.25},{transform:`translate(${r.left+r.width/2-35}px,${r.top+r.height/2-45}px) rotate(20deg) scale(.25)`,opacity:.9}],{duration:1100,easing:"cubic-bezier(.5,0,.3,1)"}).onfinish=()=>{f.remove();pk.classList.remove("bump");void pk.offsetWidth;pk.classList.add("bump")}};
+const visit=()=>{const id=curPage;if(id==="room"||!CHS.some(c=>c[0]===id))return;
+ if(!seen(id)){S.seen.push(id);save();updPocket();setTimeout(flyIn,900)}
+ if(id==="credits"&&!S.revealed){S.revealed=true;save();setTimeout(()=>{updPocket();openD("You gave us your time. Like our participants, you get a diary.");const c=$("#dcover").getBoundingClientRect();if(window.confettiAt)confettiAt(c.left+c.width/2,c.top+c.height/2)},2200)}};
+addEventListener("hashchange",visit);visit();updPocket();
+window.openDiary=openD;
+// save as an image
+$("#dsave").onclick=async()=>{try{await document.fonts.ready}catch(e){}const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+ x.fillStyle="#7A2F3B";x.fillRect(0,0,W,H);x.fillStyle="#FBF7EE";x.fillRect(50,50,W-100,H-100);x.strokeStyle="#DCE5EF";x.lineWidth=2;for(let y=260;y<H-60;y+=44){x.beginPath();x.moveTo(50,y);x.lineTo(W-50,y);x.stroke()}
+ x.fillStyle="#A4472D";x.font="600 22px 'IBM Plex Mono', monospace";x.fillText("SPL 7750 · IIT DELHI",110,140);
+ x.fillStyle="#24201C";x.font="italic 500 72px Fraunces, Georgia, serif";x.fillText("My diary",110,225);
+ CHS.forEach((c,i)=>{const cx=180+(i%5)*180,cy=420+Math.floor(i/5)*230,s=seen(c[0]);x.save();x.translate(cx,cy);x.rotate(((i*37)%20-10)*Math.PI/180);x.strokeStyle=s?"#B2394E":"#CFC5B2";x.lineWidth=5;x.setLineDash(s?[]:[10,8]);x.beginPath();x.arc(0,0,72,0,7);x.stroke();if(s){x.lineWidth=2;x.beginPath();x.arc(0,0,62,0,7);x.stroke()}x.fillStyle=s?"#B2394E":"#CFC5B2";x.textAlign="center";x.font="600 40px Fraunces, Georgia, serif";x.fillText(String(i+1).padStart(2,"0"),0,8);x.font="600 15px 'IBM Plex Mono', monospace";x.fillText(c[1].toUpperCase().slice(0,16),0,36);x.restore()});
+ x.textAlign="left";x.fillStyle="#24365A";x.font="40px Caveat, cursive";
+ const posted=VIDS.filter(v=>pick[v[0]]).map(v=>v[1].toLowerCase()),held=VIDS.filter(v=>!pick[v[0]]).map(v=>v[1].toLowerCase());
+ x.fillText(`I posted: ${posted.join(", ")||"nothing"}.`,110,960);x.fillText(`I held back: ${held.join(", ")||"nothing"}.`,110,1010);
+ x.fillText("Thank you for your time. — Avneel, Vanshija & Preeti",110,1100);
+ x.fillStyle="#7A6E62";x.font="20px 'Work Sans', sans-serif";x.fillText("Student content creation at IIT Delhi · spl7750-iitd.github.io",110,1220);
+ const a=document.createElement("a");a.download="my-spl7750-diary.png";a.href=cv.toDataURL("image/png");document.body.appendChild(a);a.click();a.remove()};
+}
 /* ================= GUIDES ================= */
 const GN=["Avneel","Vanshija","Preeti"];
 const GL={room:"the room",tv:"Watch the study",question:"Research question",design:"Design",analysis:"Analysis",reels:"Findings",board:"Contradictions",window:"Discussion",mirror:"Reflexivity",log:"Process",credits:"Credits"};
@@ -1522,7 +1745,7 @@ const GUIDE={
  window:[0,"This is the view from our window: the campus, and the Qutub Minar in the distance. We drew what it all adds up to on the glass. Click a line."],
  mirror:[1,"We study at IIT Delhi too, so we had to look at ourselves as well. Wipe the mirror."],
  log:[2,"How November went, day by day. Tap a circled date."],
- credits:[1,"That's the study. Thank you for walking through it with us."]};
+ credits:[1,"That's the study. Thank you for walking through it with us. We have something for you, the same thing our participants got."]};
 let gTimer=null,gMin=false;
 function showGuide(p){const g=GUIDE[p];const el=$("#guide");if(!g||!$("#door").classList.contains("gone")){el.classList.remove("on");return}
  const [k,t]=g;$("#gav").innerHTML=figs[k];$("#gname").textContent=GN[k];
