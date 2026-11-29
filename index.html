@@ -587,6 +587,56 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
 #toast{position:absolute;left:50%;top:72px;transform:translate(-50%,-8px);z-index:7;background:rgba(20,18,16,.82);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #fan:hover #fanblades rect{stroke:#8A5A3B}
+
+/* sky life */
+.kite{animation:kite 4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes kite{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(8px,-6px) rotate(7deg)}}
+#plane{transform:translate(1110px,128px)}
+.plane{animation:plane 38s linear infinite}
+@keyframes plane{from{transform:translateX(0)}to{transform:translateX(360px)}}
+/* paper grain over everything, very light */
+body:after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;opacity:.07;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+#swipehint{display:none}
+/* ===== phones ===== */
+@media(max-width:760px){
+  #room{perspective:none!important;height:100svh!important;min-height:560px!important;padding:0!important;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:#D0DDD8!important}
+ #room::-webkit-scrollbar{display:none}
+ #room svg.scene{position:relative!important;inset:auto!important;height:100%!important;width:auto!important;aspect-ratio:16/9;display:block;max-width:none}
+ .tag{font-size:17px!important}
+ .titlecard{position:fixed!important;left:10px!important;right:112px!important;top:10px!important;padding:10px 14px!important;border-radius:16px!important;max-width:none!important}
+ .titlecard h1{font-size:17px!important;line-height:1.15}
+ .titlecard .by{font-size:11.5px;margin-top:3px}
+ .titlecard .hint{font-size:17px}
+ .snd{top:10px!important;right:10px!important;padding:7px 12px!important;font-size:13px!important}
+ .tod{position:fixed!important;left:10px!important;right:10px!important;top:auto!important;bottom:56px!important;transform:none!important;margin:0!important;padding:6px 8px 6px 12px!important}
+ .tod button{padding:5px 10px}
+ .roomlist{position:fixed!important;left:0!important;right:0!important;bottom:10px!important;top:auto!important;max-width:none!important;flex-wrap:nowrap!important;overflow-x:auto;justify-content:flex-start!important;padding:0 10px!important;scrollbar-width:none;gap:6px}
+ .roomlist::-webkit-scrollbar{display:none}
+ .roomlist a{flex:none;font-size:13px!important;padding:7px 12px!important;background:rgba(255,255,255,.92)!important}
+ #guide{bottom:104px!important;left:10px!important}
+ body.sub #guide{bottom:12px!important}
+ #swipehint{display:block;position:fixed;left:50%;top:46%;transform:translateX(-50%);z-index:6;background:rgba(20,18,16,.72);color:#fff;font-size:13.5px;padding:9px 16px;border-radius:999px;pointer-events:none;transition:opacity .5s;white-space:nowrap}
+ #swipehint span{display:inline-block;animation:nudge 1.2s ease-in-out infinite}
+ #swipehint span:last-child{animation-direction:reverse}
+ #swipehint.gone{opacity:0}
+ body.sub #swipehint,body.sub .titlecard,body.sub .tod,body.sub .roomlist{display:none!important}
+ #chap{top:56px!important;padding:6px 10px!important}
+ .ptitle{padding-top:100px!important}
+ .ptitle h2{font-size:34px!important}
+ .pbody{padding:0 16px 120px!important}
+ .ptitle{padding-left:18px!important;padding-right:18px!important}
+ .tvset{padding:12px!important;border-radius:20px!important;grid-template-columns:1fr!important}
+ .tvset .ctl{display:grid!important;grid-template-columns:70px 1fr;gap:10px;align-items:center;margin-top:12px}
+ .tvset .knob{width:60px;height:60px;margin:0}
+ #eps{flex-direction:row!important;overflow-x:auto;gap:6px!important}
+ .ep{flex:none;font-size:12.5px}
+ .playbtn{grid-column:1/-1}
+ .subs{font-size:13px!important}
+ .hud{font-size:10.5px}
+ .gift{padding:18px!important}
+ .cork{margin:16px 0!important}
+}
+@keyframes nudge{50%{transform:translateX(-4px)}}
 </style>
 </head>
 <body>
@@ -617,6 +667,7 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
  </div>
  <div class="bubble" id="bubble"></div>
  <div id="toast" role="status"></div>
+ <div id="swipehint" aria-hidden="true"><span>←</span> swipe to look around <span>→</span></div>
  <div id="focus" aria-hidden="true"><i></i><i></i><i></i><i></i><span id="flabel"></span></div>
  <div class="tod" id="todbox"><span class="todi" aria-hidden="true">☀</span><input type="range" id="tod" min="0" max="1000" value="720" aria-label="Time of day"><span class="todl" id="todl">5 pm</span><button id="todplay">Play a day</button></div>
  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A hostel room at IIT Delhi. Each object opens a part of the study.">
@@ -686,6 +737,8 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
     <g id="moon" opacity="0"><circle cx="1390" cy="140" r="13" fill="#F4F0E2"/><circle cx="1396" cy="136" r="12" fill="#1C2A55" id="moonbite"/></g>
     <circle id="sun" cx="1360" cy="250" r="20" fill="#FFE6A8" filter="url(#glowf)"/>
     <g transform="translate(1140 0)" id="cloud"><g class="drift"><ellipse cx="0" cy="170" rx="56" ry="10" fill="#FFFFFF" opacity=".6"/><ellipse cx="30" cy="164" rx="30" ry="8" fill="#FFFFFF" opacity=".55"/></g></g>
+    <g id="kite"><g class="kite"><path d="M1330 150 l14 -18 l14 18 l-14 18z" fill="#D2455B"/><path d="M1344 132 v36 M1330 150 h28" stroke="#F7E3B0" stroke-width="1.2"/><path d="M1344 168 q-4 10 2 18 q-6 8 0 16" stroke="#F7E3B0" stroke-width="1.4" fill="none"/></g><path d="M1344 168 q-40 80 -120 180" stroke="#FFFFFF" stroke-width=".6" opacity=".6" fill="none"/></g>
+    <g id="plane"><g class="plane"><path d="M0 0 h22 l6 -3 l-6 6 h-22z" fill="#F4F1EA"/><circle cx="28" cy="0" r="1.6" fill="#E04A3A" class="blink"/></g></g>
     <!-- far city haze -->
     <g fill="#9FA8B4" opacity=".55" id="far"><rect x="1126" y="300" width="40" height="40"/><rect x="1170" y="290" width="26" height="50"/><rect x="1236" y="296" width="44" height="44"/><rect x="1300" y="306" width="30" height="34"/><rect x="1388" y="292" width="46" height="48"/></g>
     <!-- Qutub Minar -->
@@ -794,6 +847,7 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
   <path d="M270 560 h270 a16 16 0 0 1 16 16 v76 h-286z" fill="#F7F5F0"/><path d="M400 560 h140 a16 16 0 0 1 16 16 v76 h-156z" fill="#D9A441"/><path d="M400 560 v92" stroke="#C48F2F" stroke-width="3"/><g stroke="#C48F2F" stroke-width="2"><path d="M410 652 v8 M420 652 v8 M430 652 v8 M440 652 v8 M450 652 v8 M460 652 v8 M470 652 v8 M480 652 v8 M490 652 v8 M500 652 v8 M510 652 v8 M520 652 v8 M530 652 v8 M540 652 v8"/></g>
   <rect x="166" y="540" width="100" height="46" rx="20" fill="#FBF8F2" stroke="#E2D9C8" stroke-width="2"/>
 
+  <ellipse cx="476" cy="772" rx="62" ry="10" fill="#1E1A16" opacity=".16" filter="url(#blur2)"/>
   <g class="char" data-c="0" tabindex="0" role="button" aria-label="Avneel, recording a vlog" id="ch0"></g>
   <g class="obj" data-go="reels" tabindex="0" role="link" aria-label="Phone: Findings">
    <g class="bob"><rect x="352" y="492" width="40" height="70" rx="8" fill="#22201C" transform="rotate(-12 372 527)"/><rect x="356" y="498" width="32" height="58" rx="5" fill="url(#scr)" transform="rotate(-12 372 527)"/><g class="blink"><circle cx="368" cy="506" r="3" fill="#E04A3A"/></g></g>
@@ -828,6 +882,7 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
    <rect x="1420" y="560" width="40" height="7" rx="3" fill="#E77F9A" transform="rotate(-20 1440 564)"/>
   </g>
   <g class="tagg" pointer-events="none"><rect class="tagbg" x="1344" y="628" width="112" height="34" rx="17"/><text class="tag" x="1400" y="651" text-anchor="middle">Analysis</text></g>
+  <ellipse cx="1296" cy="828" rx="70" ry="10" fill="#1E1A16" opacity=".16" filter="url(#blur2)"/>
   <rect x="1250" y="690" width="90" height="12" rx="4" fill="#7A4E32"/><rect x="1290" y="700" width="10" height="120" fill="#7A4E32"/><rect x="1258" y="820" width="74" height="8" rx="4" fill="#7A4E32"/>
   <g class="char" data-c="1" tabindex="0" role="button" aria-label="Vanshija, editing a video" id="ch1"></g>
 
@@ -1414,7 +1469,7 @@ $$("#crew .cardx").forEach(c=>c.onclick=()=>{const s=c.querySelector("svg");s.cl
   $("#warm").setAttribute("opacity",Math.max(0,1-Math.abs(t-.74)/.14)*.4+Math.max(0,1-t/.16)*.2);
   $("#beamp").style.opacity=(1-n)*(.35+Math.max(0,1-Math.abs(t-.72)/.2)*.65);
   $$("#bwin rect").forEach((r,j)=>r.setAttribute("fill",n>(.2+(j%5)*.15)?"#FFD98A":"#5A3324"));
-  $("#cloud").style.opacity=1-n*.7;const sp=$("#sunpatch");sp.setAttribute("transform",`translate(${(.5-u)*300} 0)`);sp.style.opacity=(1-n)*(.35+Math.max(0,1-Math.abs(t-.72)/.25)*.65)*(t<.04?t/.04:1);
+  $("#cloud").style.opacity=1-n*.7;$("#kite").style.opacity=t<.84?1:0;const sp=$("#sunpatch");sp.setAttribute("transform",`translate(${(.5-u)*300} 0)`);sp.style.opacity=(1-n)*(.35+Math.max(0,1-Math.abs(t-.72)/.25)*.65)*(t<.04?t/.04:1);
   const hr=6+t*17,H=Math.floor(hr),ap=H>=12?"pm":"am",h12=((H+11)%12)+1;window.TOD=t;$("#todl").textContent=h12+" "+ap;$("#todbox").classList.toggle("night",n>.5);
   $("#tod").value=Math.round(t*1000)};
  $("#tod").addEventListener("input",e=>setTime(e.target.value/1000));
@@ -1432,6 +1487,16 @@ $$("#crew .cardx").forEach(c=>c.onclick=()=>{const s=c.querySelector("svg");s.cl
  window.zoomTo=o=>{if(zooming)return;zooming=true;$("#room").classList.add("zooming");svg.style.transform="";camTo(boxFor(o),480,()=>{zooming=false;location.hash=o.dataset.go})};
  const follow=()=>{if(curPage==="room"){camTo(FULL,950,()=>$("#room").classList.remove("zooming"));return}$("#room").classList.add("zooming");const o=$(`#room .obj[data-go="${curPage}"]`);if(o)camTo(boxFor(o),600)};
  addEventListener("hashchange",follow);if(curPage!=="room")follow();
+}
+
+{const R=$("#room"),mob=()=>matchMedia("(max-width:760px)").matches;if(mob())$(".titlecard .hint").textContent="Swipe around, tap anything.";
+ const center=()=>{if(mob()&&curPage==="room")R.scrollLeft=(R.scrollWidth-R.clientWidth)/2};
+ setTimeout(center,60);addEventListener("hashchange",()=>setTimeout(center,30));addEventListener("resize",center);
+ let hid=false;R.addEventListener("scroll",()=>{if(!hid&&Math.abs(R.scrollLeft-(R.scrollWidth-R.clientWidth)/2)>30){hid=true;$("#swipehint").classList.add("gone")}},{passive:true});
+ setTimeout(()=>$("#swipehint").classList.add("gone"),7000);
+ // on phones the guide tucks itself away after speaking, on every page
+ addEventListener("hashchange",()=>{if(!mob())return;const g=$("#guide");clearTimeout(g._m);g._m=setTimeout(()=>g.classList.add("min"),6500)});
+ ["#withsound","#nosound"].forEach(s=>$(s).addEventListener("click",()=>{if(!mob())return;const g=$("#guide");clearTimeout(g._m);g._m=setTimeout(()=>g.classList.add("min"),8000)}));
 }
 /* ================= GUIDES ================= */
 const GN=["Avneel","Vanshija","Preeti"];
@@ -1505,7 +1570,7 @@ $("#gav").onclick=()=>{const m=$("#guide").classList.toggle("min");if(!m)gMin=fa
  // open on the visitor's own time of day
  const d=new Date(),hr=d.getHours()+d.getMinutes()/60;setTime(hr<6?1:Math.min(1,(hr-6)/17));
 }
-if(matchMedia('(max-width:760px)').matches)$('#room svg.scene').setAttribute('preserveAspectRatio','xMidYMid meet');
+
 route();
 }
 </script>
