@@ -542,6 +542,51 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
 .pairs .pair{scroll-snap-align:start}
 .cork{padding:30px 22px 30px!important}
 .panhint{font-family:var(--hand);font-size:21px;color:var(--terra);display:flex;align-items:center;gap:8px}
+
+/* quicker, lighter transitions */
+@media(min-width:761px){
+ body.sub #room{filter:none!important;transform:none!important}
+ #scrim{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at center,rgba(24,30,36,.35),rgba(24,30,36,.62));opacity:0;pointer-events:none;transition:opacity .35s ease}
+ body.sub #scrim{opacity:1}
+ body.sub .page.on:not(#room){animation:panelin .45s cubic-bezier(.2,.8,.2,1) both!important}
+}
+@keyframes panelin{from{opacity:0;transform:translateY(36px) scale(.97)}to{opacity:1;transform:none}}
+/* fewer beiges: each chapter gets its own natural tint, white cards */
+:root{--paper:#FFFFFF;--cream:#FAF9F6;--line:#E7E5E0}
+.page{background:#FAF9F6!important}
+#question{background:linear-gradient(180deg,#D9E8F3 0,#FAF9F6 520px)!important}
+#design{background:linear-gradient(180deg,#DDEBD5 0,#FAF9F6 520px)!important}
+#analysis{background:linear-gradient(180deg,#F5DCD6 0,#FAF9F6 520px)!important}
+#board{background:linear-gradient(180deg,#D6E3EA 0,#FAF9F6 520px)!important}
+#window{background:linear-gradient(180deg,#F7DFC2 0,#FAF9F6 520px)!important}
+#mirror{background:linear-gradient(180deg,#DCE4EE 0,#FAF9F6 520px)!important}
+#log{background:linear-gradient(180deg,#F1E8B8 0,#FAF9F6 520px)!important}
+#credits{background:linear-gradient(180deg,#F2D7DB 0,#FAF9F6 520px)!important}
+#tv{background:radial-gradient(ellipse at 50% 0,#E3EBF0,#C9D6DF 70%)!important}
+.tvset{background:linear-gradient(180deg,#5C6670,#3F4850)!important}
+.ep{background:rgba(255,255,255,.12)}.ep.on{background:#fff;color:#22201C}
+.prog{height:5px}.prog i{background:#E04A3A}
+/* TV camera HUD and scene cuts */
+.hud:before{content:"";position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(rgba(0,0,0,.38),transparent)}
+.hud{position:absolute;inset:0;z-index:3;pointer-events:none;font-family:var(--mono);font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.hud .rec{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:6px}
+.hud .rec:before{content:"";width:9px;height:9px;border-radius:50%;background:#E04A3A;animation:blink 1s steps(2) infinite}
+.hud #tvep{position:absolute;right:22px;top:18px}
+.hud i{position:absolute;width:20px;height:20px;border:2px solid rgba(255,255,255,.85)}
+.hud .c1{left:14px;top:40px;border-right:0;border-bottom:0}.hud .c2{right:14px;top:40px;border-left:0;border-bottom:0}.hud .c3{left:14px;bottom:14px;border-right:0;border-top:0}.hud .c4{right:14px;bottom:14px;border-left:0;border-top:0}
+#tvsvg>*{transform-origin:50% 50%}
+#tvsvg.whip{animation:whip .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes whip{from{transform:translateX(60px);opacity:.2}to{transform:none;opacity:1}}
+#tvsvg{animation-fill-mode:both}
+#tvsvg g,#tvsvg rect,#tvsvg circle,#tvsvg text{transform-box:fill-box}
+
+/* Vanshija's arm moves from the shoulder */
+.tapv{animation:tapv 1.6s ease-in-out infinite;transform-box:view-box;transform-origin:1262px 602px}
+@keyframes tapv{50%{transform:rotate(-3deg)}}
+/* toast for room controls */
+#toast{position:absolute;left:50%;top:72px;transform:translate(-50%,-8px);z-index:7;background:rgba(20,18,16,.82);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#fan:hover #fanblades rect{stroke:#8A5A3B}
 </style>
 </head>
 <body>
@@ -558,6 +603,7 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
 </div>
 
 <div id="guide" aria-live="polite"><div id="gav" title="Show or hide the guide"></div><div class="gbub"><b id="gname"></b><p id="gtext"></p><div class="gbtns"><a id="gnext" href="#tv"></a><button id="ghide">Hide</button></div></div></div>
+<div id="scrim"></div>
 <nav id="chap" aria-label="Chapters"></nav>
 <button class="back" id="back">← Back to the room</button>
 <button class="snd" id="snd" aria-pressed="false">Sound: off</button>
@@ -570,15 +616,16 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
   <div class="hint">Click anything in the room.</div>
  </div>
  <div class="bubble" id="bubble"></div>
+ <div id="toast" role="status"></div>
  <div id="focus" aria-hidden="true"><i></i><i></i><i></i><i></i><span id="flabel"></span></div>
  <div class="tod" id="todbox"><span class="todi" aria-hidden="true">☀</span><input type="range" id="tod" min="0" max="1000" value="720" aria-label="Time of day"><span class="todl" id="todl">5 pm</span><button id="todplay">Play a day</button></div>
  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="A hostel room at IIT Delhi. Each object opens a part of the study.">
   <defs>
    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="sk0" offset="0" stop-color="#6A8FC2"/><stop id="sk1" offset=".62" stop-color="#F2B27A"/><stop id="sk2" offset="1" stop-color="#F8D79A"/></linearGradient>
    <linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8D79A"/><stop offset=".55" stop-color="#D98A5E"/><stop offset="1" stop-color="#5E86B0"/></linearGradient>
-   <linearGradient id="wallg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE8DA"/><stop offset="1" stop-color="#E6DCCA"/></linearGradient>
-   <linearGradient id="sidel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#CFC3AE"/><stop offset="1" stop-color="#DDD2BF"/></linearGradient>
-   <linearGradient id="sider" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#D3C7B2"/><stop offset="1" stop-color="#E0D6C3"/></linearGradient>
+   <linearGradient id="wallg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DCE7E3"/><stop offset="1" stop-color="#D0DDD8"/></linearGradient>
+   <linearGradient id="sidel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9C8C2"/><stop offset="1" stop-color="#C8D5D0"/></linearGradient>
+   <linearGradient id="sider" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#BDCBC5"/><stop offset="1" stop-color="#CCD8D3"/></linearGradient>
    <linearGradient id="floorg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9C1B3"/><stop offset="1" stop-color="#D8D1C4"/></linearGradient>
    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE2B0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE2B0" stop-opacity="0"/></linearGradient>
    <linearGradient id="ao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B5A44" stop-opacity=".2"/><stop offset="1" stop-color="#6B5A44" stop-opacity="0"/></linearGradient>
@@ -604,16 +651,16 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
   <rect x="120" y="30" width="1360" height="70" fill="url(#ao)"/>
   <polygon points="0,0 120,30 120,640 0,760" fill="url(#sidel)"/>
   <polygon points="1600,0 1480,30 1480,640 1600,760" fill="url(#sider)"/>
-  <polygon points="0,0 1600,0 1480,30 120,30" fill="#F3EEE4"/>
+  <polygon points="0,0 1600,0 1480,30 120,30" fill="#EEF3F1"/>
   <polygon points="0,760 120,640 1480,640 1600,760 1600,900 0,900" fill="url(#terr)"/>
   <polygon points="0,760 120,640 1480,640 1600,760 1600,900 0,900" fill="url(#floorg)" opacity=".45"/>
   <g stroke="#B5AB98" stroke-width="1.4" opacity=".8"><line x1="800" y1="640" x2="-500" y2="900"/><line x1="800" y1="640" x2="-60" y2="900"/><line x1="800" y1="640" x2="370" y2="900"/><line x1="800" y1="640" x2="800" y2="900"/><line x1="800" y1="640" x2="1230" y2="900"/><line x1="800" y1="640" x2="1660" y2="900"/><line x1="800" y1="640" x2="2100" y2="900"/><line x1="0" y1="686" x2="1600" y2="686"/><line x1="0" y1="748" x2="1600" y2="748"/><line x1="0" y1="830" x2="1600" y2="830"/></g>
-  <rect x="120" y="628" width="1360" height="14" fill="#CFC5B2"/>
+  <rect x="120" y="628" width="1360" height="14" fill="#B7C5BF"/>
   <!-- tube light and switchboard -->
-  <rect x="226" y="140" width="170" height="10" rx="5" fill="#FFFFFF" stroke="#D6CDBD"/><rect x="220" y="138" width="10" height="14" rx="2" fill="#D6CDBD"/><rect x="392" y="138" width="10" height="14" rx="2" fill="#D6CDBD"/>
-  <g transform="translate(856 430)"><rect width="30" height="52" rx="3" fill="#F7F3EA" stroke="#CFC5B2"/><g fill="#8C847A"><rect x="6" y="8" width="7" height="11" rx="1.5"/><rect x="17" y="8" width="7" height="11" rx="1.5"/><circle cx="15" cy="36" r="5" fill="none" stroke="#8C847A" stroke-width="1.5"/></g></g>
+  <rect id="tubeglow" x="206" y="126" width="210" height="38" rx="19" fill="#FFFFFF" opacity=".7" filter="url(#blur6)"/><rect id="tube" x="226" y="140" width="170" height="10" rx="5" fill="#FFFFFF" stroke="#D6CDBD"/><rect x="220" y="138" width="10" height="14" rx="2" fill="#D6CDBD"/><rect x="392" y="138" width="10" height="14" rx="2" fill="#D6CDBD"/>
+  <g transform="translate(856 430)" id="switch" style="cursor:pointer"><rect x="-10" y="-10" width="50" height="72" fill="transparent"/><rect width="30" height="52" rx="3" fill="#F7F3EA" stroke="#CFC5B2"/><g fill="#8C847A"><rect id="sw1" x="6" y="8" width="7" height="11" rx="1.5" fill="#3A3530"/><rect x="17" y="8" width="7" height="11" rx="1.5"/><circle cx="15" cy="36" r="5" fill="none" stroke="#8C847A" stroke-width="1.5"/></g></g>
   <!-- rug -->
-  <polygon points="470,700 1130,700 1250,880 350,880" fill="url(#dhurrie)"/>
+  <polygon points="470,700 1130,700 1250,880 350,880" fill="#34507A"/><polygon points="486,710 1114,710 1226,870 374,870" fill="none" stroke="#E9DFCC" stroke-width="2.5"/><polygon points="500,718 1100,718 1206,862 394,862" fill="none" stroke="#E9DFCC" stroke-width="1" opacity=".6"/>
   <g stroke="#E9DFCC" stroke-width="2"><path d="M350 880 v8 M380 880 v8 M410 880 v8 M440 880 v8 M470 880 v8 M500 880 v8 M530 880 v8 M1100 880 v8 M1130 880 v8 M1160 880 v8 M1190 880 v8 M1220 880 v8 M1250 880 v8"/></g>
 
 
@@ -627,8 +674,8 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
   <g id="lights"></g>
   <!-- fan -->
   <rect x="797" y="0" width="6" height="46" fill="#7A6A58"/>
-  <g transform="translate(800 56) scale(1 .22)"><g class="spin"><rect x="-150" y="-11" width="300" height="22" rx="11" fill="#F4EFE6" stroke="#B8AD9A" stroke-width="2"/><rect x="-11" y="-150" width="22" height="300" rx="11" fill="#F4EFE6" stroke="#B8AD9A" stroke-width="2"/></g></g>
-  <ellipse cx="800" cy="56" rx="20" ry="11" fill="#7A6A58"/>
+  <g id="fan" style="cursor:pointer"><rect x="640" y="20" width="320" height="80" fill="transparent"/><g transform="translate(800 56) scale(1 .22)"><g class="spin" id="fanblades"><rect x="-150" y="-11" width="300" height="22" rx="11" fill="#F4EFE6" stroke="#B8AD9A" stroke-width="2"/><rect x="-11" y="-150" width="22" height="300" rx="11" fill="#F4EFE6" stroke="#B8AD9A" stroke-width="2"/></g></g>
+  <ellipse cx="800" cy="56" rx="20" ry="11" fill="#7A6A58"/></g>
 
   <!-- WINDOW -->
   <g class="obj" data-go="window" tabindex="0" role="link" aria-label="Window: Discussion">
@@ -730,7 +777,7 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
   </g>
   <g class="tagg" pointer-events="none"><rect class="tagbg" x="932" y="560" width="106" height="34" rx="17"/><text class="tag" x="985" y="583" text-anchor="middle">Credits</text></g>
   <circle cx="985" cy="150" r="32" fill="#FBF8F2" stroke="#5E4532" stroke-width="4"/>
-  <g stroke="#22201C" stroke-width="2.6" stroke-linecap="round"><line x1="985" y1="150" x2="985" y2="130"/><line x1="985" y1="150" x2="999" y2="156"/></g>
+  <g stroke="#22201C" stroke-width="2.6" stroke-linecap="round"><line id="hh" x1="985" y1="150" x2="985" y2="133"/><line id="mh" x1="985" y1="150" x2="985" y2="127" stroke-width="2"/></g>
   <line class="tick" x1="985" y1="150" x2="985" y2="124" stroke="#C0392B" stroke-width="1.4"/>
   <g class="obj" data-go="log" tabindex="0" role="link" aria-label="Calendar: Process">
    <rect x="930" y="266" width="110" height="130" rx="2" fill="#FBF8F2"/>
@@ -744,7 +791,7 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
   <rect x="130" y="520" width="30" height="230" rx="3" fill="#7A4E32"/>
   <rect x="140" y="600" width="420" height="110" rx="6" fill="#8A5A3B"/>
   <rect x="150" y="560" width="400" height="80" rx="16" fill="#F4EFE6"/>
-  <path d="M270 560 h270 a16 16 0 0 1 16 16 v76 h-286z" fill="url(#bsheet)"/>
+  <path d="M270 560 h270 a16 16 0 0 1 16 16 v76 h-286z" fill="#F7F5F0"/><path d="M400 560 h140 a16 16 0 0 1 16 16 v76 h-156z" fill="#D9A441"/><path d="M400 560 v92" stroke="#C48F2F" stroke-width="3"/><g stroke="#C48F2F" stroke-width="2"><path d="M410 652 v8 M420 652 v8 M430 652 v8 M440 652 v8 M450 652 v8 M460 652 v8 M470 652 v8 M480 652 v8 M490 652 v8 M500 652 v8 M510 652 v8 M520 652 v8 M530 652 v8 M540 652 v8"/></g>
   <rect x="166" y="540" width="100" height="46" rx="20" fill="#FBF8F2" stroke="#E2D9C8" stroke-width="2"/>
 
   <g class="char" data-c="0" tabindex="0" role="button" aria-label="Avneel, recording a vlog" id="ch0"></g>
@@ -785,7 +832,7 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
   <g class="char" data-c="1" tabindex="0" role="button" aria-label="Vanshija, editing a video" id="ch1"></g>
 
   <!-- floor cushion, tripod, Preeti -->
-  <ellipse cx="760" cy="830" rx="112" ry="38" fill="#9C4E32"/><ellipse cx="760" cy="818" rx="98" ry="27" fill="#B5643C"/>
+  <ellipse cx="760" cy="830" rx="112" ry="38" fill="#C48F2F"/><ellipse cx="760" cy="818" rx="98" ry="27" fill="#D9A441"/>
   <g transform="translate(905 770)"><line x1="-14" y1="70" x2="0" y2="0" stroke="#2A2622" stroke-width="3"/><line x1="14" y1="70" x2="0" y2="0" stroke="#2A2622" stroke-width="3"/><rect x="-14" y="-40" width="28" height="48" rx="5" fill="#22201C"/><rect x="-10" y="-36" width="20" height="40" rx="3" fill="url(#scr)"/><g class="blink"><circle cx="-6" cy="-30" r="2.6" fill="#E04A3A"/></g></g>
   <g class="char" data-c="2" tabindex="0" role="button" aria-label="Preeti, eating on camera" id="ch2"></g>
 
@@ -815,7 +862,7 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
  <div class="ptitle"><span class="mono" style="color:#C9C1B2">On the TV</span><h2>Watch the study</h2><p>Five short captioned episodes, played like silent vlogs over a soft background track. Turn the knob or pick an episode.</p></div>
  <div class="pbody">
   <div class="tvset">
-   <div class="screen"><div class="prog"><i id="tvprog"></i></div><svg id="tvsvg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="subs" id="subs"><span>Choose an episode to begin.</span></div></div>
+   <div class="screen"><div class="prog"><i id="tvprog"></i></div><svg id="tvsvg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="hud" aria-hidden="true"><span class="rec">REC <b id="tvtime">00:00</b></span><span id="tvep">EP 1</span><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i></div><div class="subs" id="subs"><span>Choose an episode to begin.</span></div></div>
    <div class="ctl"><div class="knob" id="knob"></div><div id="eps" style="display:flex;flex-direction:column;gap:6px"></div><button class="playbtn" id="tvplay">Play</button></div>
   </div>
   <div class="nextnav"><a href="#room" style="color:#F6EFE2">Back to the room</a><a href="#question" style="color:#F6EFE2">Next: Research question →</a></div>
@@ -1052,13 +1099,13 @@ const SND={ctx:null,on:false,master:null,amb:null,
  ambient(start){if(!this.ctx)return;if(start&&!this.amb){const ctx=this.ctx,g=ctx.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(1,ctx.currentTime+2);g.connect(this.master);
    const len=ctx.sampleRate*2,b=ctx.createBuffer(1,len,ctx.sampleRate),a=b.getChannelData(0);let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;a[i]=last*3.5}
    const fan=ctx.createBufferSource();fan.buffer=b;fan.loop=true;const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=420;const fg=ctx.createGain();fg.gain.value=.11;
-   const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=3.2;lg.gain.value=.03;lfo.connect(lg);lg.connect(fg.gain);lfo.start();fan.connect(lp);lp.connect(fg);fg.connect(g);fan.start();
+   const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=3.2;lg.gain.value=.03;lfo.connect(lg);lg.connect(fg.gain);lfo.start();const roomG=ctx.createGain();roomG.gain.value=(window.curPageName||"room")==="room"?1:0;roomG.connect(g);const fanG=ctx.createGain();fanG.gain.value=window.FANV??1;fanG.connect(roomG);fan.connect(lp);lp.connect(fg);fg.connect(fanG);fan.start();
    const pad=ctx.createGain();pad.gain.value=.035;pad.connect(g);const chords=[[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,329.63]];let k=0;
    const play=()=>{const t=ctx.currentTime;chords[k%4].forEach(f=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type="sine";o.frequency.value=f;og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.5,t+1);og.gain.linearRampToValueAtTime(0,t+4.6);o.connect(og);og.connect(pad);o.start(t);o.stop(t+5)});k++};
    play();const iv=setInterval(play,4500);
-   const mur=ctx.createBufferSource();mur.buffer=b;mur.loop=true;mur.playbackRate.value=.7;const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=520;bp.Q.value=.6;const mg=ctx.createGain();mg.gain.value=.05;const ml=ctx.createOscillator(),mlg=ctx.createGain();ml.frequency.value=.07;mlg.gain.value=.025;ml.connect(mlg);mlg.connect(mg.gain);ml.start();mur.connect(bp);bp.connect(mg);mg.connect(g);mur.start();
+   const mur=ctx.createBufferSource();mur.buffer=b;mur.loop=true;mur.playbackRate.value=.7;const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=520;bp.Q.value=.6;const mg=ctx.createGain();mg.gain.value=.05;const ml=ctx.createOscillator(),mlg=ctx.createGain();ml.frequency.value=.07;mlg.gain.value=.025;ml.connect(mlg);mlg.connect(mg.gain);ml.start();mur.connect(bp);bp.connect(mg);mg.connect(roomG);mur.start();
    const bird=()=>{if(!this.on)return;const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++)setTimeout(()=>this.tone(2600+Math.random()*900,.09,"sine",.025,3400+Math.random()*600),i*130)};const bi=setInterval(()=>{if(Math.random()<((window.TOD||.7)>.82?0:.55))bird()},5200);
-   this.amb={g,stop:()=>{clearInterval(iv);clearInterval(bi);g.gain.linearRampToValueAtTime(0,ctx.currentTime+.6);setTimeout(()=>{try{fan.stop();lfo.stop();mur.stop();ml.stop()}catch(e){}g.disconnect()},800)}}}
+   this.amb={g,roomG,fanG,stop:()=>{clearInterval(iv);clearInterval(bi);g.gain.linearRampToValueAtTime(0,ctx.currentTime+.6);setTimeout(()=>{try{fan.stop();lfo.stop();mur.stop();ml.stop()}catch(e){}g.disconnect()},800)}}}
   if(!start&&this.amb){this.amb.stop();this.amb=null}},
  set(on){this.init();this.on=on;if(this.ctx&&this.ctx.state==="suspended")this.ctx.resume();this.ambient(on);$("#snd").textContent=on?"Sound: on":"Sound: off";$("#snd").setAttribute("aria-pressed",on);if(!on)speech.stop()}
 };
@@ -1070,7 +1117,7 @@ $("#nosound").onclick=()=>{$("#door").classList.add("gone");SND.set(false)};
 /* ================= SPEECH ================= */
 const speech={synth:window.speechSynthesis||null,voice:null,
  pick(){if(!this.synth)return;const vs=this.synth.getVoices();this.voice=vs.find(v=>/en-IN/i.test(v.lang))||vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null},
- say(text,onend){if(true){const ms=Math.max(2600,text.length*58);const t=setTimeout(onend,ms);this._t=t;return}
+ say(text,onend){if(true){const ms=Math.max(2400,text.length*50);this.lastMs=ms;const t=setTimeout(onend,ms);this._t=t;return}
   try{this.synth.cancel();const u=new SpeechSynthesisUtterance(text);if(!this.voice)this.pick();if(this.voice)u.voice=this.voice;u.rate=.98;let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(this._g);onend()};u.onend=fin;u.onerror=fin;
    this._g=setTimeout(fin,text.length*95+3000);this.synth.speak(u)}catch(e){this._t=setTimeout(onend,text.length*58)}},
  stop(){clearTimeout(this._t);clearTimeout(this._g);if(this.synth)this.synth.cancel()}};
@@ -1126,7 +1173,7 @@ function head(w,cx,cy,talk){const L=LOOK[w];let front="",extra="";
   ${front}`;}
 
 /* outfits */
-const HOOD="#3B4458",HOOD2="#2F3748",KIMO="#EAD3E3",KIMO2="#D9B9D1",BLOUSE="#FBF4EE",SKIRT="#A9B9A0",SKIRT2="#94A78B";
+const HOOD="#3B4458",HOOD2="#2F3748",KIMO="#EAD3E3",KIMO2="#D9B9D1",BLOUSE="#A9ADB3",SKIRT="#D2455B",SKIRT2="#B3354A";
 const spacePrint=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="9" fill="#D9C6E8"/><ellipse rx="16" ry="4.5" fill="none" stroke="#E3C489" stroke-width="2" transform="rotate(-18)"/><path d="M-9 -2 a9 9 0 0 0 18 0" fill="#C2AEDA"/><g fill="#FBF7F3"><circle cx="-20" cy="-12" r="1.4"/><circle cx="18" cy="-14" r="1.1"/><circle cx="22" cy="8" r="1.4"/><circle cx="-16" cy="12" r="1"/><path d="M-4 -20 l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1z"/></g></g>`;
 const CH={
  0:()=>`<g class="bob">
@@ -1148,26 +1195,26 @@ const CH={
    <rect x="1250" y="656" width="90" height="14" rx="3" fill="${KIMO2}"/><path d="M1322 668 l8 22 l-14 -4z" fill="${KIMO2}"/>
    <g stroke="#FBF4EE" stroke-width="1.2" opacity=".7" fill="none"><path d="M1262 620 q6 4 12 0"/><path d="M1318 632 q6 4 12 0"/><path d="M1270 684 q6 4 12 0"/></g>
    <path d="M1344 612 q22 26 10 64 l-28 -6 q8 -28 -4 -46z" fill="${KIMO}"/><circle cx="1336" cy="672" r="7.5" fill="${LOOK.V.skin}"/>
-   <g class="tap"><path d="M1256 614 q-30 -2 -50 -18 l-6 -22 q30 8 58 4z" fill="${KIMO}"/><path d="M1200 574 l6 22" stroke="${KIMO2}" stroke-width="3"/><circle cx="1196" cy="584" r="7.5" fill="${LOOK.V.skin}"/></g>
+   <g class="tapv"><path d="M1264 604 q-22 4 -40 -6 q-14 -8 -24 -22 l14 -8 q8 12 18 16 q16 6 34 -2z" fill="${KIMO}"/><path d="M1252 606 q-10 4 -14 16 q14 6 30 -2z" fill="${KIMO}"/><circle cx="1198" cy="578" r="7.5" fill="${LOOK.V.skin}"/></g>
    <g class="bob">${head("V",1295,566,false)}<path d="M1265 548 q30 -34 60 0" stroke="#3A3530" stroke-width="4" fill="none"/><rect x="1259" y="556" width="10" height="19" rx="5" fill="#3A3530"/><rect x="1321" y="556" width="10" height="19" rx="5" fill="#3A3530"/></g>`,
  2:()=>`<path d="M676 840 q-6 -34 30 -46 h108 q36 12 30 46 q-84 14 -168 0z" fill="${SKIRT}"/>
    <g stroke="${SKIRT2}" stroke-width="2" fill="none"><path d="M716 796 l-14 42"/><path d="M742 796 l-6 44"/><path d="M768 796 l4 44"/><path d="M794 796 l12 42"/></g>
    <path d="M674 838 q86 14 172 0" stroke="${SKIRT2}" stroke-width="3" fill="none"/>
    <path d="M724 800 q-6 -84 36 -88 q42 4 36 88z" fill="${BLOUSE}"/>
-   <g fill="#E9CDD3"><circle cx="740" cy="740" r="2"/><circle cx="770" cy="752" r="2"/><circle cx="752" cy="776" r="2"/><circle cx="784" cy="786" r="2"/><circle cx="736" cy="770" r="2"/></g>
-   <path d="M746 716 q14 10 28 0" stroke="#E2D5D5" stroke-width="3" fill="none"/>
-   <ellipse cx="728" cy="728" rx="14" ry="11" fill="${BLOUSE}" stroke="#EADFD8" stroke-width="1.5"/>
+   
+   <path d="M746 716 q14 10 28 0" stroke="#8F949A" stroke-width="3" fill="none"/>
+   <ellipse cx="728" cy="728" rx="14" ry="11" fill="${BLOUSE}" stroke="#959AA0" stroke-width="1.5"/>
    <path d="M724 734 q-6 30 14 46" stroke="${BLOUSE}" stroke-width="12" stroke-linecap="round" fill="none"/>
    <ellipse cx="788" cy="776" rx="28" ry="11" fill="#FBF7F3" stroke="#C9BFC4" stroke-width="2"/><path d="M764 774 q24 8 48 0" stroke="#E3C489" stroke-width="4" fill="none"/>
    <path class="steam" d="M780 760 q-6 -10 0 -20" stroke="#fff" stroke-width="2.5" fill="none"/><path class="steam s2" d="M792 760 q6 -10 0 -20" stroke="#fff" stroke-width="2.5" fill="none"/>
-   <g class="eat"><ellipse cx="794" cy="728" rx="13" ry="10" fill="${BLOUSE}" stroke="#EADFD8" stroke-width="1.5"/><path d="M792 776 q-10 -32 -26 -56" stroke="${BLOUSE}" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="766" cy="718" r="6.5" fill="${LOOK.P.skin}"/><line x1="766" y1="718" x2="782" y2="688" stroke="#9A7559" stroke-width="2.5"/><line x1="770" y1="720" x2="788" y2="692" stroke="#9A7559" stroke-width="2.5"/></g>
+   <g class="eat"><ellipse cx="794" cy="728" rx="13" ry="10" fill="${BLOUSE}" stroke="#959AA0" stroke-width="1.5"/><path d="M792 776 q-10 -32 -26 -56" stroke="${BLOUSE}" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="766" cy="718" r="6.5" fill="${LOOK.P.skin}"/><line x1="766" y1="718" x2="782" y2="688" stroke="#9A7559" stroke-width="2.5"/><line x1="770" y1="720" x2="788" y2="692" stroke="#9A7559" stroke-width="2.5"/></g>
    <g class="bob">${hairBack("P",760,676)}${head("P",760,676,true)}</g>`
 };
 [0,1,2].forEach(i=>{const g=document.getElementById("ch"+i);if(g)g.innerHTML=CH[i]()});
 function bust(w){const s=LOOK[w].skin;let body="";
  if(w==="A")body=`<path d="M28 180 q-4 -78 47 -82 q51 4 47 82z" fill="${HOOD}"/><path d="M50 100 q25 22 50 0 q-6 16 -25 18 q-19 -2 -25 -18z" fill="${HOOD2}"/><path d="M68 114 l-2 22 M82 114 l2 22" stroke="#E8DFF0" stroke-width="2" stroke-linecap="round"/>${spacePrint(75,152,.7)}<path class="wave" d="M116 142 q22 -22 20 -60" stroke="${HOOD}" stroke-width="15" stroke-linecap="round" fill="none"/>`;
  if(w==="V")body=`<path d="M26 180 q-4 -78 49 -82 q53 4 49 82z" fill="${KIMO}"/><path d="M60 98 l15 38 l15 -38" stroke="${KIMO2}" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M60 98 l15 38 l15 -38z" fill="${s}"/><rect x="30" y="160" width="90" height="12" fill="${KIMO2}"/><path class="wave" d="M114 140 q26 -20 22 -60 l-14 -4 q2 30 -18 52z" fill="${KIMO}"/>`;
- if(w==="P")body=`<path d="M30 180 q-4 -78 45 -82 q47 4 45 82z" fill="${BLOUSE}"/><ellipse cx="34" cy="116" rx="14" ry="12" fill="${BLOUSE}" stroke="#EADFD8" stroke-width="1.5"/><path d="M62 100 q13 10 26 0" stroke="#E2D5D5" stroke-width="3" fill="none"/><g fill="#E9CDD3"><circle cx="56" cy="138" r="2"/><circle cx="90" cy="150" r="2"/><circle cx="70" cy="166" r="2"/><circle cx="100" cy="128" r="2"/></g><rect x="30" y="172" width="90" height="10" fill="${SKIRT}"/><path class="wave" d="M116 142 q22 -22 20 -60" stroke="${BLOUSE}" stroke-width="14" stroke-linecap="round" fill="none"/>`;
+ if(w==="P")body=`<path d="M30 180 q-4 -78 45 -82 q47 4 45 82z" fill="${BLOUSE}"/><ellipse cx="34" cy="116" rx="14" ry="12" fill="${BLOUSE}" stroke="#959AA0" stroke-width="1.5"/><path d="M62 100 q13 10 26 0" stroke="#E2D5D5" stroke-width="3" fill="none"/><rect x="30" y="172" width="90" height="10" fill="${SKIRT}"/><path class="wave" d="M116 142 q22 -22 20 -60" stroke="${BLOUSE}" stroke-width="14" stroke-linecap="round" fill="none"/>`;
  return `<svg viewBox="0 0 150 180">${hairBack(w,75,62)}${body}<circle cx="136" cy="80" r="8.5" fill="${s}"/>${head(w,75,62,false)}</svg>`}
 const figs=[bust("A"),bust("V"),bust("P")];
 {const g=document.getElementById("lights");let s="";for(let i=0;i<30;i++){const x=140+i*46,y=44+Math.sin(i*.7)*16+20;s+=`<circle cx="${x}" cy="${y}" r="4" fill="#FFE2A0" class="twinkle" style="animation-delay:${-i*.37}s"/>`}g.innerHTML=s;document.getElementById("lights2").innerHTML=s.replace(/r="4"/g,'r="6"')}
@@ -1206,7 +1253,8 @@ const EPS=[
 ];
 let tvEp=0,tvStep=0,tvPlaying=false;
 $("#eps").innerHTML=EPS.map((e,i)=>`<button class="ep" data-i="${i}">${i+1}. ${e[0]}<small>${e[1].length} scenes</small></button>`).join("");
-function tvScene(){const s=EPS[tvEp][1][tvStep];const [k,arg]=s[0].split(":");$("#tvsvg").innerHTML=SC[k](arg);$("#subs").innerHTML=`<span>${s[1]}</span>`;$("#tvprog").style.width=((tvStep+1)/EPS[tvEp][1].length*100)+"%"}
+function tvScene(){const s=EPS[tvEp][1][tvStep];const [k,arg]=s[0].split(":");$("#tvsvg").innerHTML=SC[k](arg);$("#subs").innerHTML=`<span>${s[1]}</span>`;const P=$("#tvprog"),n=EPS[tvEp][1].length,ms=Math.max(2400,s[1].length*50);P.style.transition="none";P.style.width=(tvStep/n*100)+"%";void P.offsetWidth;if(tvPlaying){P.style.transition=`width ${ms}ms linear`;P.style.width=((tvStep+1)/n*100)+"%"}
+ const sv=$("#tvsvg");sv.classList.remove("whip");void sv.offsetWidth;sv.classList.add("whip");$("#tvep").textContent=`EP ${tvEp+1} · ${EPS[tvEp][0]}`}
 function tvNext(){if(!tvPlaying)return;tvScene();SND.swipe();speech.say(EPS[tvEp][1][tvStep][1],()=>{if(!tvPlaying)return;tvStep++;if(tvStep>=EPS[tvEp][1].length){tvStep=0;if(tvEp<EPS.length-1){tvEp++;markEp();setTimeout(tvNext,900)}else{tvPlaying=false;$("#tvplay").textContent="Play again";SND.chime()}}else tvNext()})}
 function markEp(){$$(".ep").forEach((b,j)=>b.classList.toggle("on",j===tvEp));$("#knob").style.transform=`rotate(${tvEp*55-110}deg)`}
 function tvStart(i){tvEp=i;tvStep=0;tvPlaying=true;markEp();$("#tvplay").textContent="Pause";SND.flip();tvNext()}
@@ -1214,7 +1262,7 @@ function tvStop(){tvPlaying=false;speech.stop();$("#tvplay")&&($("#tvplay").text
 $$(".ep").forEach(b=>b.onclick=()=>{speech.stop();tvStart(+b.dataset.i)});
 $("#knob").onclick=()=>{speech.stop();tvStart((tvEp+1)%EPS.length)};
 $("#tvplay").onclick=()=>{if(tvPlaying){tvStop()}else{if($("#tvplay").textContent==="Play again")tvEp=0;tvStart(tvEp)}};
-ENTER.tv=()=>{if(!tvPlaying){tvEp=0;tvStep=0;markEp();tvScene();$("#subs").innerHTML=`<span>Press Play, or choose an episode.</span>`;$("#tvprog").style.width="0"}};
+ENTER.tv=()=>{if(!tvPlaying)setTimeout(()=>{if(curPage==="tv"&&!tvPlaying)tvStart(0)},350)};
 
 /* ================= QUESTION ================= */
 const VER=[
@@ -1360,7 +1408,7 @@ $$("#crew .cardx").forEach(c=>c.onclick=()=>{const s=c.querySelector("svg");s.cl
   ["sk0","sk1","sk2"].forEach((id,j)=>$("#"+id).setAttribute("stop-color",c[j]));
   const u=cl(t/.9),sun=$("#sun");sun.setAttribute("cx",1146+u*270);sun.setAttribute("cy",330-Math.sin(u*Math.PI)*200);sun.setAttribute("fill",mix("#FFF1C4","#FFB45A",Math.abs(u-.5)*2));sun.style.opacity=1-cl((t-.84)/.06);
   const n=cl((t-.8)/.2);$("#stars").setAttribute("opacity",n);$("#moon").setAttribute("opacity",n);$("#moonbite").setAttribute("fill",c[0]);
-  $("#night").setAttribute("opacity",n*.55);$("#nightglow").setAttribute("opacity",cl((t-.8)/.14));
+  const tube=window.TUBE!==false;$("#night").setAttribute("opacity",tube?n*.38:.22+n*.4);$("#tubeglow").setAttribute("opacity",tube?.35+n*.55:0);$("#tube").setAttribute("fill",tube?"#FFFFFF":"#D9D6CF");$("#nightglow").setAttribute("opacity",cl((t-.8)/.14));
   $("#warm").setAttribute("opacity",Math.max(0,1-Math.abs(t-.74)/.14)*.4+Math.max(0,1-t/.16)*.2);
   $("#beamp").style.opacity=(1-n)*(.35+Math.max(0,1-Math.abs(t-.72)/.2)*.65);
   $$("#bwin rect").forEach((r,j)=>r.setAttribute("fill",n>(.2+(j%5)*.15)?"#FFD98A":"#5A3324"));
@@ -1379,8 +1427,8 @@ $$("#crew .cardx").forEach(c=>c.onclick=()=>{const s=c.querySelector("svg");s.cl
  const curVB=()=>svg.getAttribute("viewBox").split(/\s+/).map(Number);
  let camRaf=0;const camTo=(to,ms,done)=>{cancelAnimationFrame(camRaf);const from=curVB();if(from.every((v,i)=>Math.abs(v-to[i])<1)){done&&done();return}const t0=performance.now();const f=now=>{let k=Math.min(1,(now-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;setVB(from.map((v,i)=>v+(to[i]-v)*e));if(k<1)camRaf=requestAnimationFrame(f);else done&&done()};camRaf=requestAnimationFrame(f)};
  const boxFor=o=>{let bb=o.getBBox(),best=0;[...o.children].filter(c=>/^(rect|ellipse|path)$/.test(c.tagName)).forEach(c=>{const q=c.getBBox();if(q.width*q.height>best){best=q.width*q.height;bb=q}});const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;let w=Math.max(bb.width*1.7,380),h=w*9/16;if(h<bb.height*1.5){h=bb.height*1.5;w=h*16/9}return [cx-w/2,cy-h/2,w,h]};
- window.zoomTo=o=>{if(zooming)return;zooming=true;$("#room").classList.add("zooming");svg.style.transform="";camTo(boxFor(o),800,()=>{zooming=false;location.hash=o.dataset.go})};
- const follow=()=>{if(curPage==="room"){camTo(FULL,950,()=>$("#room").classList.remove("zooming"));return}$("#room").classList.add("zooming");const o=$(`#room .obj[data-go="${curPage}"]`);if(o)camTo(boxFor(o),1100)};
+ window.zoomTo=o=>{if(zooming)return;zooming=true;$("#room").classList.add("zooming");svg.style.transform="";camTo(boxFor(o),480,()=>{zooming=false;location.hash=o.dataset.go})};
+ const follow=()=>{if(curPage==="room"){camTo(FULL,950,()=>$("#room").classList.remove("zooming"));return}$("#room").classList.add("zooming");const o=$(`#room .obj[data-go="${curPage}"]`);if(o)camTo(boxFor(o),600)};
  addEventListener("hashchange",follow);if(curPage!=="room")follow();
 }
 /* ================= GUIDES ================= */
@@ -1438,6 +1486,23 @@ $("#gav").onclick=()=>{const m=$("#guide").classList.toggle("min");if(!m)gMin=fa
  addEventListener("pointerup",()=>{down=false;P.classList.remove("drag")});
  P.addEventListener("click",e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
  P.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&P.scrollWidth>P.clientWidth){const max=P.scrollWidth-P.clientWidth;if((e.deltaY>0&&P.scrollLeft<max)||(e.deltaY<0&&P.scrollLeft>0)){e.preventDefault();P.scrollLeft+=e.deltaY}}},{passive:false})}
+
+{const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1600)};
+ // room sound only in the room
+ const roomSnd=()=>{window.curPageName=curPage;const a=SND.amb;if(a&&SND.ctx)a.roomG.gain.linearRampToValueAtTime(curPage==="room"?1:0,SND.ctx.currentTime+.6)};addEventListener("hashchange",roomSnd);
+ // TV running timecode
+ let sec=0;setInterval(()=>{if(curPage==="tv"&&tvPlaying){sec++;$("#tvtime").textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}},1000);
+ // fan regulator: five speeds and off
+ const SP=[0,2.2,1.5,1.05,.75,.5];let fs=3;window.FANV=.8;
+ const setFan=v=>{fs=v;const b=$("#fanblades");b.style.animationDuration=(SP[v]||1)+"s";b.style.animationPlayState=v?"running":"paused";window.FANV=v/4;if(SND.amb&&SND.ctx)SND.amb.fanG.gain.linearRampToValueAtTime(v/4,SND.ctx.currentTime+.4)};
+ $("#fan").addEventListener("click",e=>{e.stopPropagation();setFan((fs+1)%6);toast(fs?`Fan regulator: ${fs}`:"Fan off")});setFan(3);
+ // light switch
+ window.TUBE=true;$("#switch").addEventListener("click",e=>{e.stopPropagation();TUBE=!TUBE;$("#sw1").setAttribute("y",TUBE?8:12);toast(TUBE?"Tube light on":"Tube light off");setTime(window.TOD)});
+ // real clock
+ const tick=()=>{const d=new Date(),h=d.getHours()%12,m=d.getMinutes();$("#hh").setAttribute("transform",`rotate(${h*30+m*.5} 985 150)`);$("#mh").setAttribute("transform",`rotate(${m*6} 985 150)`)};tick();setInterval(tick,30000);
+ // open on the visitor's own time of day
+ const d=new Date(),hr=d.getHours()+d.getMinutes()/60;setTime(hr<6?1:Math.min(1,(hr-6)/17));
+}
 if(matchMedia('(max-width:760px)').matches)$('#room svg.scene').setAttribute('preserveAspectRatio','xMidYMid meet');
 route();
 }
