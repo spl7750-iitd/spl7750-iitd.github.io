@@ -526,6 +526,22 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
 #chap a:hover:after{content:attr(data-l);position:absolute;top:18px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;background:var(--ink);color:#fff;padding:3px 8px;border-radius:5px}
 #chap span{font-family:var(--mono);font-size:11.5px;color:var(--ink2);margin-left:6px;white-space:nowrap}
 @media(max-width:760px){#chap{top:62px}#chap span{display:none}}
+
+@media(min-width:761px){
+ #room{display:block!important;position:fixed!important;inset:0;z-index:0;transition:filter .9s ease,transform .9s ease}
+ body.sub #room{filter:blur(9px) brightness(.78) saturate(.95);transform:scale(1.03);pointer-events:none}
+ body.sub #room *{animation-play-state:paused!important}
+ body.sub #guide{z-index:70}
+ body.sub .page.on:not(#room){position:relative;z-index:2;margin:74px auto 56px;width:min(1240px,calc(100% - 72px));min-height:calc(100vh - 130px);border-radius:30px;overflow:hidden;box-shadow:0 70px 140px -50px rgba(20,14,8,.75),0 0 0 1px rgba(255,255,255,.35);animation:panelin .85s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
+ body.sub .page.on .ptitle{padding-top:54px}
+ body.sub #reels.on .stagewrap{min-height:calc(100vh - 130px);padding-top:40px}
+}
+@keyframes panelin{from{opacity:0;transform:perspective(1800px) rotateX(9deg) translateY(70px) scale(.94)}to{opacity:1;transform:none}}
+.pairs{display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none!important;grid-auto-columns:min(540px,82vw);overflow-x:auto;overflow-y:visible;scroll-snap-type:x proximity;padding:14px 8px 26px;cursor:grab;scrollbar-width:thin;scrollbar-color:#8A5A3B transparent}
+.pairs.drag{cursor:grabbing;scroll-snap-type:none}
+.pairs .pair{scroll-snap-align:start}
+.cork{padding:30px 22px 30px!important}
+.panhint{font-family:var(--hand);font-size:21px;color:var(--terra);display:flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
@@ -913,7 +929,7 @@ body.entering #room svg.scene{animation:enter 1.8s cubic-bezier(.2,.8,.2,1)}
 <section class="page" id="board">
  <div class="ptitle"><span class="mono">The pinboard</span><h2>Contradictions</h2><p>Some accounts did not line up, within one interview or across two. We read these as the distance between how creators describe their work and how they describe doing it. Tap a pair for our reading. A few further contradictions are left out because the evidence for them was thin.</p></div>
  <div class="pbody">
-  <div class="boardhd"><div class="filters" id="cf"></div><span class="count" id="ccount"></span></div>
+  <div class="boardhd"><div class="filters" id="cf"></div><span class="panhint">drag the board sideways →</span><span class="count" id="ccount"></span></div>
   <div class="cork"><div class="pairs" id="pairs"></div></div>
   <div class="nextnav"><a href="#reels">← Findings</a><a href="#window">Next: Discussion →</a></div>
  </div>
@@ -1358,12 +1374,14 @@ $$("#crew .cardx").forEach(c=>c.onclick=()=>{const s=c.querySelector("svg");s.cl
  sunEl.addEventListener("pointermove",e=>{if(!drag)return;const x=pt(e).x;setTime(cl((x-1146)/270)*.9)});
  sunEl.addEventListener("pointerup",()=>drag=false);sunEl.addEventListener("click",e=>e.stopPropagation(),true);
  setTime(.72);
- const FULL=[0,0,1600,900];let lastBox=null,zooming=false;
+ const FULL=[0,0,1600,900];let zooming=false;
  const setVB=b=>svg.setAttribute("viewBox",b.map(v=>v.toFixed(1)).join(" "));
- const animVB=(from,to,ms,done)=>{const t0=performance.now();const f=now=>{let k=Math.min(1,(now-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;setVB(from.map((v,i)=>v+(to[i]-v)*e));if(k<1)requestAnimationFrame(f);else done&&done()};requestAnimationFrame(f)};
- window.zoomTo=o=>{if(zooming)return;zooming=true;let bb=o.getBBox(),best=0;[...o.children].filter(c=>/^(rect|ellipse|path)$/.test(c.tagName)).forEach(c=>{const q=c.getBBox();if(q.width*q.height>best){best=q.width*q.height;bb=q}});const x0=Math.max(0,bb.x),y0=Math.max(0,bb.y),x1=Math.min(1600,bb.x+bb.width),y1=Math.min(900,bb.y+bb.height);bb={x:x0,y:y0,width:x1-x0,height:y1-y0};const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;let w=Math.max(bb.width*1.7,380),h=w*9/16;if(h<bb.height*1.5){h=bb.height*1.5;w=h*16/9}
-  const to=[cx-w/2,cy-h/2,w,h];lastBox=to;$("#room").classList.add("zooming");svg.style.transform="";animVB(FULL,to,800,()=>{location.hash=o.dataset.go;setTimeout(()=>{setVB(FULL);$("#room").classList.remove("zooming");zooming=false},300)})};
- ENTER.room=()=>{if(lastBox){$("#room").classList.add("zooming");setVB(lastBox);animVB(lastBox,FULL,850,()=>$("#room").classList.remove("zooming"));lastBox=null}};
+ const curVB=()=>svg.getAttribute("viewBox").split(/\s+/).map(Number);
+ let camRaf=0;const camTo=(to,ms,done)=>{cancelAnimationFrame(camRaf);const from=curVB();if(from.every((v,i)=>Math.abs(v-to[i])<1)){done&&done();return}const t0=performance.now();const f=now=>{let k=Math.min(1,(now-t0)/ms);const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;setVB(from.map((v,i)=>v+(to[i]-v)*e));if(k<1)camRaf=requestAnimationFrame(f);else done&&done()};camRaf=requestAnimationFrame(f)};
+ const boxFor=o=>{let bb=o.getBBox(),best=0;[...o.children].filter(c=>/^(rect|ellipse|path)$/.test(c.tagName)).forEach(c=>{const q=c.getBBox();if(q.width*q.height>best){best=q.width*q.height;bb=q}});const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;let w=Math.max(bb.width*1.7,380),h=w*9/16;if(h<bb.height*1.5){h=bb.height*1.5;w=h*16/9}return [cx-w/2,cy-h/2,w,h]};
+ window.zoomTo=o=>{if(zooming)return;zooming=true;$("#room").classList.add("zooming");svg.style.transform="";camTo(boxFor(o),800,()=>{zooming=false;location.hash=o.dataset.go})};
+ const follow=()=>{if(curPage==="room"){camTo(FULL,950,()=>$("#room").classList.remove("zooming"));return}$("#room").classList.add("zooming");const o=$(`#room .obj[data-go="${curPage}"]`);if(o)camTo(boxFor(o),1100)};
+ addEventListener("hashchange",follow);if(curPage!=="room")follow();
 }
 /* ================= GUIDES ================= */
 const GN=["Avneel","Vanshija","Preeti"];
@@ -1412,6 +1430,14 @@ $("#gav").onclick=()=>{const m=$("#guide").classList.toggle("min");if(!m)gMin=fa
  // door: room pushes in as the doors open
  ["#withsound","#nosound"].forEach(s=>$(s).addEventListener("click",()=>{document.body.classList.add("entering");setTimeout(()=>document.body.classList.remove("entering"),1900)}));
 }
+
+{const upd=()=>document.body.classList.toggle("sub",curPage!=="room");addEventListener("hashchange",upd);upd();
+ const P=$("#pairs");let down=false,sx=0,sl=0,moved=false;
+ P.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;down=true;moved=false;sx=e.clientX;sl=P.scrollLeft});
+ addEventListener("pointermove",e=>{if(!down)return;const d=e.clientX-sx;if(Math.abs(d)>5){moved=true;P.classList.add("drag")}P.scrollLeft=sl-d});
+ addEventListener("pointerup",()=>{down=false;P.classList.remove("drag")});
+ P.addEventListener("click",e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ P.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&P.scrollWidth>P.clientWidth){const max=P.scrollWidth-P.clientWidth;if((e.deltaY>0&&P.scrollLeft<max)||(e.deltaY<0&&P.scrollLeft>0)){e.preventDefault();P.scrollLeft+=e.deltaY}}},{passive:false})}
 if(matchMedia('(max-width:760px)').matches)$('#room svg.scene').setAttribute('preserveAspectRatio','xMidYMid meet');
 route();
 }
