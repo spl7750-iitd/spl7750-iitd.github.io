@@ -1617,6 +1617,10 @@ $$("#crew .cardx").forEach(c=>c.onclick=()=>{const s=c.querySelector("svg");s.cl
  ["#withsound","#nosound"].forEach(s=>$(s).addEventListener("click",()=>{if(!mob())return;const g=$("#guide");clearTimeout(g._m);g._m=setTimeout(()=>g.classList.add("min"),8000)}));
 }
 
+/* ================= VISIT COUNTER (GoatCounter: counts only, no personal data) ================= */
+window.gcEvent=n=>{try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:n,title:n,event:true})}catch(e){}};
+addEventListener("hashchange",()=>{try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:"/"+(location.hash.slice(1)||"room"),title:location.hash.slice(1)||"room"})}catch(e){}});
+
 /* ================= DIARY ================= */
 {
 const CHS=[
@@ -1687,7 +1691,7 @@ const render=()=>{D.classList.toggle("single",single());const P=pages(),n=step()
  SP.innerHTML=P.slice(at,at+n).join("")+(n===2&&at+1>=P.length?'<div class="dpg"></div>':"");$("#dpage").textContent=n===2?`${at+1}–${Math.min(at+2,P.length)} of ${P.length}`:`${at+1} of ${P.length}`;wire()};
 function wire(){$$("#diary .goto").forEach(b=>b.onclick=()=>{closeD();location.hash=b.dataset.go});
  $$("#diary .vid").forEach(v=>v.onclick=()=>{if(!seen("reels"))return;pick[v.dataset.k]=!pick[v.dataset.k];S.post=pick;save();v.classList.toggle("post",pick[v.dataset.k]);v.querySelector("button").textContent=pick[v.dataset.k]?"Post":"Hold back"});
- const pb=$("#pub");if(pb)pb.onclick=()=>{if(!seen("reels"))return;S.post=pick;save();result()}}
+ const pb=$("#pub");if(pb)pb.onclick=()=>{if(!seen("reels"))return;S.post=pick;save();result();gcEvent("posted: "+(VIDS.filter(v=>pick[v[0]]).map(v=>v[0]).join(" + ")||"nothing"))}}
 function flip(dir){if(busy)return;const P=pages(),n=step(),to=at+dir*n;if(to<0||to>=P.length)return;busy=true;
  const leaf=document.createElement("div");leaf.className="leaf"+(dir<0&&n===2?" back-dir":"");
  let front,back;if(n===2){front=dir>0?P[at+1]||"":P[at];back=dir>0?P[to]:P[to+1]||""}else{front=P[at];back=P[to]}
@@ -1714,12 +1718,12 @@ pk.onclick=()=>{if(S.revealed)openD();else{const t=$("#toast");if(curPage!=="roo
 const flyIn=()=>{const r=pk.getBoundingClientRect();const f=document.createElement("div");f.className="flypage";document.body.appendChild(f);
  const sx=innerWidth/2-35,sy=innerHeight/2-45;f.animate([{transform:`translate(${sx}px,${sy}px) rotate(-8deg) scale(1.2)`,opacity:0},{transform:`translate(${sx}px,${sy-30}px) rotate(4deg) scale(1.2)`,opacity:1,offset:.25},{transform:`translate(${r.left+r.width/2-35}px,${r.top+r.height/2-45}px) rotate(20deg) scale(.25)`,opacity:.9}],{duration:1100,easing:"cubic-bezier(.5,0,.3,1)"}).onfinish=()=>{f.remove();pk.classList.remove("bump");void pk.offsetWidth;pk.classList.add("bump")}};
 const visit=()=>{const id=curPage;if(id==="room"||!CHS.some(c=>c[0]===id))return;
- if(!seen(id)){S.seen.push(id);save();updPocket();setTimeout(flyIn,900)}
- if(id==="credits"&&!S.revealed){S.revealed=true;save();setTimeout(()=>{updPocket();openD("You gave us your time. Like our participants, you get a diary.");const c=$("#dcover").getBoundingClientRect();if(window.confettiAt)confettiAt(c.left+c.width/2,c.top+c.height/2)},2200)}};
+ if(!seen(id)){S.seen.push(id);save();updPocket();setTimeout(flyIn,900);if(S.seen.length===10)gcEvent("all-10-stamps")}
+ if(id==="credits"&&!S.revealed){S.revealed=true;save();gcEvent("diary-revealed");setTimeout(()=>{updPocket();openD("You gave us your time. Like our participants, you get a diary.");const c=$("#dcover").getBoundingClientRect();if(window.confettiAt)confettiAt(c.left+c.width/2,c.top+c.height/2)},2200)}};
 addEventListener("hashchange",visit);visit();updPocket();
 window.openDiary=openD;
 // save as an image
-$("#dsave").onclick=async()=>{try{await document.fonts.ready}catch(e){}const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+$("#dsave").onclick=async()=>{gcEvent("diary-saved");try{await document.fonts.ready}catch(e){}const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
  x.fillStyle="#7A2F3B";x.fillRect(0,0,W,H);x.fillStyle="#FBF7EE";x.fillRect(50,50,W-100,H-100);x.strokeStyle="#DCE5EF";x.lineWidth=2;for(let y=260;y<H-60;y+=44){x.beginPath();x.moveTo(50,y);x.lineTo(W-50,y);x.stroke()}
  x.fillStyle="#A4472D";x.font="600 22px 'IBM Plex Mono', monospace";x.fillText("SPL 7750 · IIT DELHI",110,140);
  x.fillStyle="#24201C";x.font="italic 500 72px Fraunces, Georgia, serif";x.fillText("My diary",110,225);
@@ -1807,5 +1811,6 @@ $("#gav").onclick=()=>{const m=$("#guide").classList.toggle("min");if(!m)gMin=fa
 route();
 }
 </script>
+<script data-goatcounter="https://spl7750.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
